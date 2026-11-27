@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026/Arch Linux) (preloaded format=xelatex 2026.11.26)  26 NOV 2026 20:08
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026/Arch Linux) (preloaded format=xelatex 2026.11.26)  26 NOV 2026 20:35
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -812,313 +812,354 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
 (RS)
 )
+Underfull \hbox (badness 2326) in paragraph at lines 210--213
+[]\TU/TeXGyreTermes(0)/m/it/10 Todo el sistema desarrollado, incluyendo el códi
+go
+ []
+
+
+Underfull \hbox (badness 1571) in paragraph at lines 210--213
+\TU/TeXGyreTermes(0)/m/it/10 en C++ y las instancias evaluadas, se encuentra di
+s-
+ []
+
+
+Underfull \hbox (badness 1365) in paragraph at lines 210--213
+\TU/TeXGyreTermes(0)/m/it/10 ponible para su consulta en el repositorio de GitH
+ub:
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 210--213
+\TU/TeXGyreTermes(0)/m/it/10 https://github.com/AZAZrogelio/hamiltonian-cascade
+-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 210--213
+
+ []
+
+
+Underfull \hbox (badness 3525) in paragraph at lines 210--213
+\TU/TeXGyreTermes(0)/b/it/10 Index Terms - Algoritmos en cascada, C++, ciclos
+ []
+
 Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `lmtt' (encoding: TU).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
- [1
+[1
 
 
 ] [2]
 LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <10> not available
-(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 366.
-
-Underfull \hbox (badness 1924) in paragraph at lines 368--369
+(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 367.
+ [3]
+Underfull \hbox (badness 1924) in paragraph at lines 369--370
 []\TU/TeXGyreTermes(0)/b/n/10 Bibliotecas. \TU/TeXGyreTermes(0)/m/n/10 Se emple
 a exclusivamente la biblioteca
  []
 
 
-Underfull \hbox (badness 2418) in paragraph at lines 368--369
+Underfull \hbox (badness 2418) in paragraph at lines 369--370
 \TU/lmtt/m/n/10 popcountll \TU/TeXGyreTermes(0)/m/n/10 (que limitan la portabil
 idad); y \TU/lmtt/m/n/10 thread\TU/TeXGyreTermes(0)/m/n/10 ,
  []
 
-[3]
-Underfull \hbox (badness 6364) in paragraph at lines 373--374
+
+Underfull \hbox (badness 6364) in paragraph at lines 374--375
 \TU/lmtt/m/n/10 esDesconexo\TU/TeXGyreTermes(0)/m/n/10 ), componentes (\TU/lmtt
 /m/n/10 componentesConexas\TU/TeXGyreTermes(0)/m/n/10 ),
  []
 
 
-Underfull \hbox (badness 7576) in paragraph at lines 375--376
+Underfull \hbox (badness 7576) in paragraph at lines 376--377
 []\TU/TeXGyreTermes(0)/b/n/10 Retroceso, enumeración y memoización. \TU/TeXGyre
 Termes(0)/m/n/10 Si nin-
  []
 
 
-Underfull \hbox (badness 4995) in paragraph at lines 375--376
+Underfull \hbox (badness 4995) in paragraph at lines 376--377
 \TU/TeXGyreTermes(0)/m/n/10 gún teorema decide el grafo, se aplica \TU/TeXGyreT
 ermes(0)/m/it/10 backtracking
  []
 
 
-Underfull \hbox (badness 2547) in paragraph at lines 429--430
+Underfull \hbox (badness 2547) in paragraph at lines 430--431
 []\TU/TeXGyreTermes(0)/b/n/10 Teoremas de Cayley y Kirchhoff. \TU/lmtt/m/n/10 C
 Necesarias::
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 429--430
+Underfull \hbox (badness 10000) in paragraph at lines 430--431
 \TU/lmtt/m/n/10 condicionArbolesGeneradores \TU/TeXGyreTermes(0)/m/n/10 aplica 
 directamente
  []
 
 
-Underfull \hbox (badness 1668) in paragraph at lines 429--430
+Underfull \hbox (badness 1668) in paragraph at lines 430--431
 \TU/lmtt/m/n/10 esCompleto \TU/TeXGyreTermes(0)/m/n/10 es verdadero. En otro ca
 so, \TU/lmtt/m/n/10 logArboles
  []
 
 [4]
-Underfull \hbox (badness 10000) in paragraph at lines 436--437
+Underfull \hbox (badness 10000) in paragraph at lines 437--438
 []\TU/TeXGyreTermes(0)/b/n/10 Tenacidad. \TU/TeXGyreTermes(0)/m/n/10 Se divide 
 en dos niveles: \TU/lmtt/m/n/10 dureza
  []
 
 
-Underfull \hbox (badness 2903) in paragraph at lines 436--437
+Underfull \hbox (badness 2903) in paragraph at lines 437--438
 \TU/lmtt/m/n/10 dureza \TU/TeXGyreTermes(0)/m/n/10 recorre exhaustivamente los 
 subconjuntos con
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 443--444
+Underfull \hbox (badness 10000) in paragraph at lines 444--445
 []\TU/TeXGyreTermes(0)/b/n/10 Teorema de Bondy–Chvátal. \TU/lmtt/m/n/10 clausur
 aBondy
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 448--449
+Underfull \hbox (badness 10000) in paragraph at lines 449--450
 \TU/lmtt/m/n/10 obtenerContactos\TU/TeXGyreTermes(0)/m/n/10 , \TU/lmtt/m/n/10 s
 eCruzan\TU/TeXGyreTermes(0)/m/n/10 , \TU/lmtt/m/n/10 esGrafoConflictos
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 450--451
+Underfull \hbox (badness 10000) in paragraph at lines 451--452
 []\TU/TeXGyreTermes(0)/b/n/10 Teorema de Tutte sobre grafos planos.
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 450--451
+Underfull \hbox (badness 10000) in paragraph at lines 451--452
 \TU/lmtt/m/n/10 evaluarPlanaridad(G) && Conectividad::
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 452--453
+Underfull \hbox (badness 10000) in paragraph at lines 453--454
 []\TU/TeXGyreTermes(0)/b/n/10 Teorema de Harary y Nash-Williams. \TU/TeXGyreTer
 mes(0)/m/n/10 En
  []
 
 
-Underfull \hbox (badness 3668) in paragraph at lines 452--453
+Underfull \hbox (badness 3668) in paragraph at lines 453--454
 \TU/lmtt/m/n/10 CerradoDominante \TU/TeXGyreTermes(0)/m/n/10 busca por retroces
 o un recorrido
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 454--455
+[5]
+Underfull \hbox (badness 10000) in paragraph at lines 455--456
 []\TU/TeXGyreTermes(0)/b/n/10 Descomposición por separadores. \TU/lmtt/m/n/10 M
 enores::es
  []
 
 
-Underfull \hbox (badness 5878) in paragraph at lines 454--455
+Underfull \hbox (badness 5878) in paragraph at lines 455--456
 \TU/lmtt/m/n/10 HamiltonianoPorMenores \TU/TeXGyreTermes(0)/m/n/10 aplica la su
 bsección \TU/TeXGyreTermes(0)/m/it/10 Des-
  []
 
 
-Underfull \hbox (badness 4024) in paragraph at lines 454--455
+Underfull \hbox (badness 4024) in paragraph at lines 455--456
 \TU/TeXGyreTermes(0)/m/it/10 composición por separadores\TU/TeXGyreTermes(0)/m/
 n/10 : descarta casos triviales
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 454--455
+Underfull \hbox (badness 10000) in paragraph at lines 455--456
 \TU/TeXGyreTermes(0)/m/n/10 sea hamiltoniano. Finalmente, \TU/lmtt/m/n/10 camin
 oHamiltoniano
  []
 
 
-Underfull \hbox (badness 3417) in paragraph at lines 454--455
+Underfull \hbox (badness 3417) in paragraph at lines 455--456
 \TU/TeXGyreTermes(0)/m/n/10 de componentes verificando cada camino interno con
  []
 
-[5]
-Underfull \hbox (badness 4872) in paragraph at lines 464--465
+
+Underfull \hbox (badness 4872) in paragraph at lines 465--466
 []\TU/TeXGyreTermes(0)/b/n/10 Fundamento. \TU/TeXGyreTermes(0)/m/n/10 Al invoca
 r \TU/lmtt/m/n/10 SistemaHamiltoniano::
  []
 
 
-Underfull \hbox (badness 2671) in paragraph at lines 468--469
+Underfull \hbox (badness 2671) in paragraph at lines 469--470
 []\TU/TeXGyreTermes(0)/b/n/10 Condiciones necesarias polinómicas ($\OML/cmm/m/i
 t/10 O\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 n[]\OT1/cmr/m/n/10 )$\TU/TeXGyreTermes(
 0)/b/n/10 –
  []
 
 
-Underfull \hbox (badness 4353) in paragraph at lines 468--469
+Underfull \hbox (badness 4353) in paragraph at lines 469--470
 \TU/TeXGyreTermes(0)/m/n/10 (\TU/lmtt/m/n/10 refutadoPorAristasForzadas\TU/TeXG
 yreTermes(0)/m/n/10 ), árboles ge-
  []
 
 
-Underfull \hbox (badness 4279) in paragraph at lines 468--469
+Underfull \hbox (badness 4279) in paragraph at lines 469--470
 \TU/TeXGyreTermes(0)/m/n/10 neradores $\OML/cmm/m/it/10 ^^\\OT1/cmr/m/n/10 (\OM
 L/cmm/m/it/10 G\OT1/cmr/m/n/10 ) \OMS/cmsy/m/n/10 ^^U \OML/cmm/m/it/10 n$ \TU/T
 eXGyreTermes(0)/m/n/10 (\TU/lmtt/m/n/10 condicionArboles
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 469--470
+Underfull \hbox (badness 10000) in paragraph at lines 470--471
 []\TU/TeXGyreTermes(0)/b/n/10 Condiciones suficientes: \TU/TeXGyreTermes(0)/m/n
 /10 evalúa criterios de
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 469--470
+Underfull \hbox (badness 10000) in paragraph at lines 470--471
 \TU/TeXGyreTermes(0)/m/n/10 plano 4-conexo (\TU/lmtt/m/n/10 teoremaDeTutte\TU/T
 eXGyreTermes(0)/m/n/10 ), Bondy–
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 469--470
+Underfull \hbox (badness 10000) in paragraph at lines 470--471
 \TU/TeXGyreTermes(0)/m/n/10 Chvátal (\TU/lmtt/m/n/10 clausuraBondyChvatal\TU/Te
 XGyreTermes(0)/m/n/10 ), \TU/lmtt/m/n/10 Chvatal
  []
 
 
-Underfull \hbox (badness 3118) in paragraph at lines 469--470
+Underfull \hbox (badness 3118) in paragraph at lines 470--471
 \TU/lmtt/m/n/10 ErdosDirecto \TU/TeXGyreTermes(0)/m/n/10 (presupuesto $\OT1/cmr
 /m/n/10 10[]$\TU/TeXGyreTermes(0)/m/n/10 ) y \TU/lmtt/m/n/10 Harary_
  []
 
 
-Underfull \hbox (badness 5504) in paragraph at lines 470--471
+Underfull \hbox (badness 5504) in paragraph at lines 471--472
 []\TU/TeXGyreTermes(0)/b/n/10 Condiciones necesarias exponenciales acota-
  []
 
 
-Underfull \hbox (badness 1082) in paragraph at lines 470--471
+Underfull \hbox (badness 1082) in paragraph at lines 471--472
 \TU/TeXGyreTermes(0)/b/n/10 das ($\OML/cmm/m/it/10 n \OMS/cmsy/m/n/10 ^^T \OT1/
 cmr/m/n/10 20$\TU/TeXGyreTermes(0)/b/n/10 ): \TU/TeXGyreTermes(0)/m/n/10 verifi
 ca exhaustivamente con
  []
 
 
-Underfull \hbox (badness 2790) in paragraph at lines 470--471
+Underfull \hbox (badness 2790) in paragraph at lines 471--472
 \TU/TeXGyreTermes(0)/m/n/10 máscaras la tenacidad (\TU/lmtt/m/n/10 dureza\TU/Te
 XGyreTermes(0)/m/n/10 ), caminos en-
  []
 
 
-Underfull \hbox (badness 4967) in paragraph at lines 486--487
+Underfull \hbox (badness 4967) in paragraph at lines 487--488
 []\TU/TeXGyreTermes(0)/b/n/10 Explicación. \TU/lmtt/m/n/10 verificarTiempo() \T
 U/TeXGyreTermes(0)/m/n/10 actúa en módu-
  []
 
 
-Underfull \hbox (badness 1997) in paragraph at lines 486--487
+Underfull \hbox (badness 1997) in paragraph at lines 487--488
 \TU/TeXGyreTermes(0)/m/n/10 los exponenciales y polinómicos costosos, pero no e
 n
  []
 
 [6]
-Underfull \hbox (badness 1242) in paragraph at lines 578--579
+Underfull \hbox (badness 1242) in paragraph at lines 579--580
 []\TU/TeXGyreTermes(0)/b/n/10 Observación 1. []\TU/TeXGyreTermes(0)/m/it/10 La 
 existencia de $\OML/cmm/m/it/10 a [] b$ \TU/TeXGyreTermes(0)/m/it/10 equivale a
 
  []
 
 [7] [8]
-Underfull \hbox (badness 10000) in paragraph at lines 680--681
+Underfull \hbox (badness 10000) in paragraph at lines 681--682
 []\TU/TeXGyreTermes(0)/b/n/10 Proposición 1 \TU/TeXGyreTermes(0)/m/n/10 (Correc
 ción de \TU/lmtt/m/n/10 esHamiltoniano
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 680--681
+Underfull \hbox (badness 10000) in paragraph at lines 681--682
 \TU/lmtt/m/n/10 PorMenores\TU/TeXGyreTermes(0)/m/n/10 )\TU/TeXGyreTermes(0)/b/n
 /10 . []\TU/TeXGyreTermes(0)/m/it/10 Suponiendo la exactitud de las bús-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 680--681
+Underfull \hbox (badness 10000) in paragraph at lines 681--682
 \TU/TeXGyreTermes(0)/m/it/10 quedas exhaustivas \TU/lmtt/m/it/10 esHamiltoniano
 DFS \TU/TeXGyreTermes(0)/m/it/10 y \TU/lmtt/m/it/10 Camino
  []
 
 
-Underfull \hbox (badness 7486) in paragraph at lines 680--681
+Underfull \hbox (badness 7486) in paragraph at lines 681--682
 \TU/lmtt/m/it/10 Hamiltoniano\TU/TeXGyreTermes(0)/m/it/10 , que \TU/lmtt/m/it/1
 0 hallarConjuntoDeCorteMinimo
  []
 
 
-Underfull \hbox (badness 6691) in paragraph at lines 680--681
+Underfull \hbox (badness 6691) in paragraph at lines 681--682
 \TU/TeXGyreTermes(0)/m/it/10 devuelva conjuntos separadores de $\OML/cmm/m/it/1
 0 G$ \TU/TeXGyreTermes(0)/m/it/10 y el teorema
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 680--681
+Underfull \hbox (badness 10000) in paragraph at lines 681--682
 \TU/TeXGyreTermes(0)/m/it/10 de Bondy–Chvátal, el método \TU/lmtt/m/it/10 esHam
 iltonianoPor
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 699--700
+Underfull \hbox (badness 10000) in paragraph at lines 700--701
 []\TU/TeXGyreTermes(0)/b/n/10 Teorema 2 \TU/TeXGyreTermes(0)/m/n/10 (Corrección
  global de \TU/lmtt/m/n/10 Sistema
  []
 
 
-Underfull \hbox (badness 4595) in paragraph at lines 699--700
+Underfull \hbox (badness 4595) in paragraph at lines 700--701
 \TU/lmtt/m/n/10 Hamiltoniano\TU/TeXGyreTermes(0)/m/n/10 )\TU/TeXGyreTermes(0)/b
 /n/10 . []\TU/TeXGyreTermes(0)/m/it/10 Sobre toda instancia $\OML/cmm/m/it/10 G
 $ \TU/TeXGyreTermes(0)/m/it/10 en la que
  []
 
 [9] [10]
-Underfull \vbox (badness 1688) has occurred while \output is active []
+Underfull \vbox (badness 1496) has occurred while \output is active []
 
 
-Underfull \hbox (badness 1158) in paragraph at lines 818--819
+Underfull \hbox (badness 1158) in paragraph at lines 819--820
 []\TU/TeXGyreTermes(0)/m/n/9 V. Chvátal, “On Hamilton’s ideals,” \TU/TeXGyreTer
 mes(0)/m/it/9 J. Combin. Theory
  []
 
 
-Underfull \hbox (badness 1983) in paragraph at lines 819--820
+Underfull \hbox (badness 1983) in paragraph at lines 820--821
 []\TU/TeXGyreTermes(0)/m/n/9 V. Chvátal and P. Erdős, “A note on Hamiltonian ci
 r-
  []
 
 
-Underfull \hbox (badness 1688) in paragraph at lines 819--820
+Underfull \hbox (badness 1688) in paragraph at lines 820--821
 \TU/TeXGyreTermes(0)/m/n/9 cuits,” \TU/TeXGyreTermes(0)/m/it/9 Discrete Math.\T
 U/TeXGyreTermes(0)/m/n/9 , vol. 2, pp. 111–113, 1972, doi:
  []
 
 
-Underfull \hbox (badness 1609) in paragraph at lines 824--825
+Underfull \vbox (badness 2781) has occurred while \output is active []
+
+
+
+Package balance Warning: You have called \balance in second column
+(balance)                Columns might not be balanced.
+
+[11]
+Underfull \hbox (badness 1609) in paragraph at lines 825--826
 []\TU/TeXGyreTermes(0)/m/n/9 B. D. McKay, “Description of graph6, sparse6 and d
 i-
  []
 
 
-Overfull \vbox (1.31882pt too high) has occurred while \output is active []
-
-
-[11]
-Underfull \hbox (badness 1521) in paragraph at lines 832--833
+Underfull \hbox (badness 1521) in paragraph at lines 833--834
 \TU/TeXGyreTermes(0)/m/it/9 Discrete Appl. Math.\TU/TeXGyreTermes(0)/m/n/9 , vo
 l. 28, pp. 191–195, 1990, doi:
  []
 
-[12] (./Article.aux)
+
+Overfull \vbox (1.553pt too high) has occurred while \output is active []
+
+ [12]
+(./Article.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -1127,7 +1168,7 @@ L3 programming layer <2026-01-19>
 Here is how much of TeX's memory you used:
  21553 strings out of 470137
  462956 string characters out of 5478426
- 955398 words of memory out of 5000000
+ 956351 words of memory out of 5000000
  49776 multiletter control sequences out of 15000+600000
  638708 words of font info for 123 fonts, out of 8000000 for 9000
  40 hyphenation exceptions out of 8191
