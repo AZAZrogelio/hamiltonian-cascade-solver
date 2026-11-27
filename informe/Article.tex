@@ -1,0 +1,844 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+
+\documentclass[10pt, letterpaper, twocolumn]{article}
+
+\newif\ifFALLBACKCM
+\FALLBACKCMfalse
+
+%--------------------------------------------------
+% GEOMETRÍA DE PÁGINA (Plantilla Full-Paper-template(1).docx)
+% Papel: US Letter (8.5 x 11 in), 2 columnas
+% Área impresa: 6-7/8 in x 8-7/8 in (17.5 cm x 22.54 cm)
+% Margen sup: 1 in (2.54 cm), inf: 1-1/8 in (2.86 cm), izq/der: 13/16 in
+% Separación entre columnas: 5/16 in (0.8 cm)
+%--------------------------------------------------
+\usepackage[
+letterpaper,
+top=1in,
+bottom=1.125in,
+left=0.8125in,
+right=0.8125in,
+columnsep=0.3125in
+]{geometry}
+
+%--------------------------------------------------
+% TIPOGRAFÍA (Times New Roman / TeX Gyre Termes 10pt) E IDIOMA
+% Compatible con pdfLaTeX, LuaLaTeX y XeLaTeX
+%--------------------------------------------------
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[utf8]{inputenc}
+\ifFALLBACKCM\else
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{courier}
+\DeclareRobustCommand{\texttt}[1]{\ifmmode\hbox{\fontsize{8.5}{10}\selectfont\ttfamily #1}\else\begingroup\fontsize{8.5}{10}\selectfont\ttfamily #1\endgroup\fi}
+\fi
+\else
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{%
+	\setmainfont{Times New Roman}%
+}{%
+	\IfFontExistsTF{TeX Gyre Termes}{%
+		\setmainfont{TeX Gyre Termes}%
+	}{%
+		\setmainfont{Liberation Serif}%
+	}%
+}
+\fi
+\usepackage{babel}
+\babelprovide[import, main]{spanish}
+\setlocalecaption{spanish}{table}{Tabla}
+\setlocalecaption{spanish}{figure}{Figura}
+\setlocalecaption{spanish}{ref}{Referencias}
+\usepackage{indentfirst}
+\usepackage{microtype}
+\IfFileExists{balance.sty}{\usepackage{balance}}{\providecommand{\balance}{}}
+
+% Sangría de 1 pica (12pt ≈ 0.17 in ≈ 0.422 cm), sin líneas en blanco entre párrafos
+\setlength{\parindent}{1pc}
+\setlength{\parskip}{0pt}
+\emergencystretch=3em
+
+%--------------------------------------------------
+% PAQUETES MATEMÁTICOS, TEOREMAS, TABLAS, LEYENDAS Y DIAGRAMAS
+%--------------------------------------------------
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{babel, arrows.meta, positioning}
+
+% Entornos de teoremas y demostraciones
+\theoremstyle{plain}
+\newtheorem*{teoremasn}{Teorema}
+\newtheorem*{proposicionsn}{Proposición}
+\newtheorem*{condicionsn}{Condición}
+\newtheorem{definicion}{Definición}
+\newtheorem{observacion}{Observación}
+\newtheorem{lema}{Lema}
+\newtheorem{teorema}{Teorema}
+\newtheorem{corolario}{Corolario}
+\newtheorem{proposicion}{Proposición}
+\renewcommand{\proofname}{Demostración}
+
+%--------------------------------------------------
+% ESTILO DE LEYENDAS (10pt Times, versalitas, alineado a la izquierda, separador punto)
+% Espacio: 6pt entre título de tabla y tabla, 6pt después de tabla/figura
+%--------------------------------------------------
+\DeclareCaptionLabelFormat{scformat}{\textsc{#1 #2}}
+\captionsetup{
+	font={normalsize, sc},
+	labelformat=scformat,
+	labelsep=period,
+	justification=raggedright,
+	singlelinecheck=false
+}
+\captionsetup[table]{position=top, skip=6pt}
+\captionsetup[figure]{position=bottom, skip=6pt}
+
+\setlength{\intextsep}{6pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 1pt}
+
+%--------------------------------------------------
+% ESTILO DE ENCABEZADOS (Plantilla Full-Paper-template(1).docx)
+% Heading 1: Times 10pt versalitas, centrado, SIN numeración, 12pt antes / 6pt después
+% Heading 2: Times 10pt cursiva, alineado a la izquierda, numeración romana (I., II.), 9pt antes / 3pt después
+% Heading 3: Times 10pt cursiva, alineado a la izquierda, sin numeración, 6pt antes / 2pt después
+%--------------------------------------------------
+\setcounter{secnumdepth}{2}
+\renewcommand{\thesection}{}
+\renewcommand{\thesubsection}{\Roman{subsection}}
+\makeatletter
+\renewcommand{\@seccntformat}[1]{%
+	\ifnum\value{subsection}=0\else\thesubsection.\quad\fi
+}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+	{-12pt \@plus -2pt \@minus -1pt}%
+	{6pt \@plus 1pt \@minus 1pt}%
+	{\normalfont\normalsize\scshape\centering}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+	{-9pt \@plus -2pt \@minus -1pt}%
+	{3pt \@plus 1pt \@minus 1pt}%
+	{\normalfont\normalsize\itshape\raggedright}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\z@}%
+	{-6pt \@plus -1pt \@minus -1pt}%
+	{2pt \@plus 1pt}%
+	{\normalfont\normalsize\itshape\raggedright}}
+
+% Título principal (24pt regular, centrado, inicia a 1in del borde superior)
+% Autor y afiliación (12pt regular nombre y correo, 12pt cursiva afiliación, centrado)
+\renewcommand{\@maketitle}{%
+	\newpage
+	\null
+	\vspace*{-1.5em}%
+	\begin{center}%
+		{\fontsize{24}{28}\selectfont \@title \par}%
+		\vskip 1.2em%
+		{\fontsize{12}{14.5}\selectfont
+			\lineskip .4em%
+			\begin{tabular}[t]{c}%
+				\@author
+			\end{tabular}\par}%
+	\end{center}%
+	\par
+	\vskip 1.2em}
+
+% Referencias: 9pt Times, interlineado sencillo, una línea en blanco entre referencias
+\renewenvironment{thebibliography}[1]{%
+	\section*{\refname}%
+	\fontsize{9}{10.8}\selectfont
+	\list{\@biblabel{\@arabic\c@enumiv}}{%
+		\settowidth\labelwidth{\@biblabel{#1}}%
+		\leftmargin\labelwidth
+		\advance\leftmargin\labelsep
+		\setlength{\itemsep}{6pt}%
+		\setlength{\parsep}{0pt}%
+		\usecounter{enumiv}%
+		\let\p@enumiv\@empty
+		\renewcommand\theenumiv{\@arabic\c@enumiv}}%
+	\sloppy
+	\clubpenalty4000
+	\@clubpenalty \clubpenalty
+	\widowpenalty4000%
+	\sfcode`\.\@m}
+{\def\@noitemerr{\@latex@warning{Empty `thebibliography' environment}}\endlist}
+\makeatother
+
+%--------------------------------------------------
+% LISTAS CON VIÑETAS Y NUMERADAS (Plantilla: sangría 0.5in, viñetas redondas, 1) 2))
+%--------------------------------------------------
+\setlength{\leftmargini}{0.5in}
+\renewcommand{\labelitemi}{\textbullet}
+\renewcommand{\labelenumi}{\arabic{enumi})}
+\makeatletter
+\g@addto@macro\@listi{\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}}
+\g@addto@macro\normalsize{%
+	\setlength{\abovedisplayskip}{5pt plus 2pt minus 1pt}%
+	\setlength{\belowdisplayskip}{5pt plus 2pt minus 1pt}%
+	\setlength{\abovedisplayshortskip}{3pt plus 1pt}%
+	\setlength{\belowdisplayshortskip}{3pt plus 1pt}%
+}
+\makeatother
+
+%--------------------------------------------------
+% SIN NUMERACIÓN DE PÁGINAS (Plantilla: "Do not number the pages")
+%--------------------------------------------------
+\pagestyle{empty}
+
+\begin{document}
+	
+	\title{Sistema en Cascada para Ciclos Hamiltonianos Basado en Teoría Extremal de Grafos y Podas Estructurales}
+	\author{Astete Ossio Quetzal \\
+		\textit{Licenciatura en Informática -- Mención Ciencia de Datos} \\
+		\textit{Universidad Mayor de San Andrés} \\
+		quetzalasteteossio@gmail.com}
+	\date{}
+	
+	\maketitle
+	\thispagestyle{empty}
+	
+	%--------------------------------------------------
+	% ABSTRACT & INDEX TERMS (10pt Times, negrita cursiva, justificado, guion simple)
+	%--------------------------------------------------
+	\noindent\textbf{\textit{Abstract - Este artículo presenta un sistema en cascada diseñado para decidir la existencia de ciclos hamiltonianos en grafos simples y finitos, un problema de alta complejidad computacional. El enfoque propuesto combina filtros estructurales, condiciones teóricas necesarias y suficientes, y una descomposición por conjuntos de corte mínimos, culminando en una búsqueda exacta por retroceso. Los algoritmos se organizan en orden de complejidad creciente, de modo que las instancias estructuradas se resuelven en tiempo polinomial antes de recurrir a evaluaciones de tiempo exponencial, lo que reduce significativamente el costo computacional promedio. El sistema se implementó en un programa propio, sin bibliotecas especializadas de grafos, y se demuestra que todo veredicto emitido es matemáticamente exacto. Para validarlo se evaluaron 20\,244 grafos de una base de datos pública, con ejecución paralela y un límite de tres segundos por instancia. El sistema decidió 17\,674 de ellos, equivalentes al 87,30\,\% del total, sin ningún falso positivo ni falso negativo, mientras que los 2\,570 restantes excedieron el límite de tiempo. Estos resultados muestran que combinar teoremas clásicos de la teoría de grafos con una búsqueda exacta ofrece una herramienta práctica para esta tarea.}}
+	
+	\vspace{\baselineskip}
+	
+	\noindent\textbf{\textit{Index Terms - Algoritmos en cascada, C++, ciclos hamiltonianos, complejidad NP-completo, teoría extremal de grafos.}}
+	
+	\vspace{6pt}
+	
+	%--------------------------------------------------
+	\section{Introducción}
+	\label{sec:intro}
+	%--------------------------------------------------
+	En 1972, el científico de la computación estadounidense Richard Karp publicó una lista de 21 problemas NP-completos en el ya conocido artículo \textit{Reducibility Among Combinatorial Problems} \cite{karp1972}. Dentro de este artículo aparece uno de los problemas más estudiados de la ciencia de la computación: el problema del circuito hamiltoniano no dirigido (\textit{Undirected Hamilton Circuit}).
+	
+	En este trabajo veremos cómo decidir el problema mediante un sistema en cascada que combina teoremas de la teoría de grafos con una búsqueda exacta, con el fin de determinar la existencia de ciclos hamiltonianos en grafos simples y finitos. Cabe recordar que, si un grafo no es conexo, nunca tendrá un ciclo hamiltoniano, por lo que la conexidad será lo primero que verificaremos.
+	
+	La pregunta que guiará esta investigación es la siguiente: ¿qué lemas, teoremas y proposiciones nos ayudan a decidir de mejor manera la existencia de estas estructuras? Además, nos preguntaremos qué métodos computacionales y matemáticos permiten reducir la complejidad algorítmica del problema. Durante el trabajo nos enfrentaremos a dificultades que abordaremos más adelante.
+	
+	\subsection{Objetivo principal}
+	Como objetivo principal, se buscará diseñar e implementar un sistema en cascada exacto capaz de decidir la existencia de ciclos hamiltonianos, respaldado por técnicas de programación, algoritmos ya conocidos y la descomposición del grafo por conjuntos de corte. De esta manera se pretende reducir significativamente el costo computacional del problema ya mencionado. Cabe aclarar que el sistema decide si el ciclo existe, pero no lo construye de manera explícita.
+	
+	\subsection{Objetivos secundarios}
+	El primero es explorar los resultados matemáticos (condiciones necesarias, suficientes y descomposición por cortes) que facilitan decidir la existencia de un ciclo hamiltoniano. El segundo es desarrollar un programa en C++ legible y sin bibliotecas especializadas de grafos —construyendo desde cero la matriz de adyacencia, los algoritmos y el decodificador \texttt{graph6}—, empleando únicamente la biblioteca estándar para E/S, matemáticas básicas, ordenamiento y paralelización.
+	
+	%--------------------------------------------------
+	\section{Fundamentos Matemáticos}
+	\label{sec:fundamentos}
+	%--------------------------------------------------
+	En esta sección presentamos los fundamentos matemáticos que necesitamos para realizar la investigación: los teoremas, lemas y proposiciones que usaremos a lo largo del trabajo. Las demostraciones se omiten, pues no son el objetivo principal de esta investigación; en cambio, para cada resultado indicamos la referencia donde pueden consultarse su enunciado original y su demostración. Como texto general de consulta recomendamos \cite{bondymurty2008}.
+	
+	La sección está organizada de lo más básico a lo más específico. Primero veremos la estructura y la conectividad de un grafo, luego las condiciones necesarias (que nos permitirán descartar grafos rápidamente), después las condiciones suficientes (que nos permitirán confirmar la hamiltonicidad sin buscar el ciclo) y, por último, las herramientas de menores y modificación del grafo.
+	
+	\subsection{Estructura y conectividad}
+	\label{sec:estructura}
+	\textbf{Fundamento.} Presentamos las medidas de conectividad y conteo de árboles que permiten analizar la estructura del grafo antes de evaluar su hamiltonicidad.
+	
+	\subsubsection{Teorema de descomposición en componentes conexas}
+	\textbf{Teorema de descomposición de un grafo en sus componentes conexas.} Sea $G$ un grafo. Este puede descomponerse en subgrafos conexos maximales, llamados componentes conexas. Si las componentes son $\{G_1, \dots, G_k\}$, entonces
+	\begin{equation}
+		V(G) = \bigcup_{i=1}^{k} V(G_i), \qquad V(G_i) \cap V(G_j) = \emptyset \quad (i \neq j).
+	\end{equation}
+	
+	\subsubsection{Teorema de conectividad de Whitney}
+	\textbf{Teorema de conectividad de Whitney} \cite{whitney1932}. Si $G$ es un grafo no trivial, entonces
+	\begin{equation}
+		\kappa(G) \leq \lambda(G) \leq \delta(G),
+	\end{equation}
+	donde $\kappa(G)$ es el número mínimo de vértices cuya eliminación desconecta $G$ (o lo reduce a un vértice), $\lambda(G)$ es el número mínimo de aristas con esa propiedad y $\delta(G)$ es el grado mínimo de $G$.
+	
+	\subsubsection{Teorema de Cayley}
+	\textbf{Teorema de Cayley} \cite{cayley1889}. Para todo entero positivo $n$, el número de árboles generadores del grafo completo $K_n$ es exactamente $n^{n-2}$.
+	
+	\subsubsection{Teorema de Kirchhoff (teorema matriz-árbol)}
+	\textbf{Teorema de Kirchhoff} \cite{kirchhoff1847}. Sea $G$ un grafo simple con vértices $v_1, \dots, v_n$, sea $A$ su matriz de adyacencia, $D$ la matriz diagonal cuyas entradas son los grados $d(v_i)$, y sea $L = D - A$ su matriz laplaciana. Entonces el número de árboles generadores de $G$, denotado $\tau(G)$, es igual al determinante de la matriz $L^{(i)}$ que resulta de eliminar de $L$ la fila $i$ y la columna $i$, para cualquier $i$:
+	\begin{equation}
+		\tau(G) = \det L^{(i)}.
+	\end{equation}
+	De manera equivalente, si $\mu_1 \geq \mu_2 \geq \dots \geq \mu_{n-1} \geq \mu_n = 0$ son los autovalores de $L$, entonces
+	\begin{equation}
+		\tau(G) = \frac{1}{n}\,\mu_1\mu_2 \cdots \mu_{n-1}.
+	\end{equation}
+	
+	\subsection{Condiciones necesarias}
+	\label{sec:necesarias}
+	\textbf{Fundamento.} Estas condiciones permiten descartar grafos rápidamente sin buscar el ciclo; su cumplimiento es necesario pero no suficiente.
+	
+	\subsubsection{Condiciones elementales}
+	\textbf{Proposición (condiciones elementales).} Sea $G$ un grafo hamiltoniano con $n \geq 3$ vértices. Entonces:
+	\begin{enumerate}
+		\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+		\item $G$ es conexo y $\delta(G) \geq 2$.
+		\item $G$ es 2-conexo, es decir, no tiene vértices de corte.
+		\item Si $d(v) = 2$, las dos aristas que inciden en $v$ pertenecen a todo ciclo hamiltoniano.
+		\item Si $G$ es bipartito con partes $X$ e $Y$, entonces $|X| = |Y|$.
+	\end{enumerate}
+	
+	\subsubsection{Condición necesaria de conteo de árboles generadores}
+	\textbf{Condición necesaria de conteo.} Si $G$ es hamiltoniano con $n \geq 3$, entonces $\tau(G) \geq n$.
+	
+	\subsubsection{Condición necesaria de tenacidad (1-tenaz)}
+	\textbf{Condición necesaria de tenacidad} \cite{chvatal1973}. Sea $G = (V, E)$ un grafo hamiltoniano. Para todo $S \subset V$ tal que $G - S$ es disconexo, el número de componentes conexas $c(G - S)$ satisface $c(G - S) \leq |S|$.
+	
+	\subsubsection{Teorema de Tutte sobre emparejamientos perfectos}
+	\textbf{Teorema de Tutte sobre emparejamientos perfectos} \cite{tutte1947}. Un grafo $G = (V, E)$ admite un emparejamiento perfecto (1-factor) si y solo si, para todo $S \subseteq V$ (incluyendo $\emptyset$), el número de componentes conexas impares de $G - S$ satisface $q(G - S) \leq |S|$.
+	
+	\textbf{Condición necesaria de emparejamiento.} Sea $G$ un grafo hamiltoniano con $n$ vértices. Si $n$ es par, entonces $G$ admite un emparejamiento perfecto. Si $n$ es impar, entonces para todo vértice $v$ el grafo $G - v$ admite un emparejamiento perfecto.
+	
+	\subsection{Condiciones suficientes}
+	\label{sec:suficientes}
+	\textbf{Fundamento.} Estos criterios garantizan hamiltonicidad sin construir el ciclo (su incumplimiento no descarta el grafo). Los teoremas de grados (Dirac, Ore, Chvátal) cubren grafos densos, mientras que los de conectividad (Chvátal--Erd\H{o}s, Tutte) abordan familias dispersas.
+	
+	\subsubsection{Teorema de Dirac}
+	\textbf{Teorema de Dirac} \cite{dirac1952}. Sea $G$ un grafo simple con $n \geq 3$ vértices. Si
+	\begin{equation}
+		d(v) \geq \frac{n}{2} \qquad \forall v \in V(G),
+	\end{equation}
+	entonces $G$ es hamiltoniano.
+	
+	\subsubsection{Teorema de Ore}
+	\textbf{Teorema de Ore} \cite{ore1960}. Sea $G$ un grafo simple con $n \geq 3$ vértices. Si para todo par de vértices no adyacentes $u, v$ se cumple que
+	\begin{equation}
+		d(u) + d(v) \geq n,
+	\end{equation}
+	entonces $G$ es hamiltoniano.
+	
+	\subsubsection{Teorema de Bondy--Chvátal}
+	\textbf{Teorema de Bondy--Chvátal} \cite{bondychvatal1976}. Sea $G$ un grafo simple con $n \geq 3$ vértices, y sean $u, v$ dos vértices no adyacentes. Si
+	\begin{equation}
+		d(u) + d(v) \geq n,
+	\end{equation}
+	entonces
+	\begin{equation}
+		\boxed{G \text{ es hamiltoniano} \iff G + uv \text{ es hamiltoniano.}}
+	\end{equation}
+	La \textbf{clausura} $\operatorname{cl}(G)$ es el grafo que se obtiene al añadir repetidamente aristas entre pares no adyacentes cuya suma de grados sea al menos $n$; es única. En consecuencia, $G$ es hamiltoniano si y solo si $\operatorname{cl}(G)$ lo es, y, en particular, si $\operatorname{cl}(G)$ es completo, $G$ es hamiltoniano.
+	
+	\subsubsection{Teorema de Chvátal sobre secuencias de grados}
+	\textbf{Teorema de Chvátal sobre secuencias de grados} \cite{chvatal1972}. Sea $G$ un grafo con $n \geq 3$ vértices, cuya secuencia de grados ordenada de menor a mayor es $d_1 \leq d_2 \leq \dots \leq d_n$. Si para todo $k < \frac{n}{2}$ se cumple que
+	\begin{equation}
+		d_k \leq k \implies d_{n-k} \geq n - k,
+	\end{equation}
+	entonces $G$ es hamiltoniano.
+	
+	\subsubsection{Teorema de Chvátal--Erd\H{o}s}
+	\textbf{Teorema de Chvátal--Erd\H{o}s} \cite{chvatalerdos1972}. Sea $G$ un grafo con $n \geq 3$. Si su número de independencia y su conectividad de vértices satisfacen $\alpha(G) \leq \kappa(G)$, entonces $G$ es hamiltoniano.
+	
+	\subsection{Menores y modificación del grafo}
+	\label{sec:menores}
+	\textbf{Fundamento.} En esta sección veremos cómo modificar el grafo que estemos estudiando, basándonos en la idea de menor de un grafo. Esto nos ayudará a simplificar el problema: podremos tomar una parte del grafo y colapsarla hasta volverla un solo vértice, y analizar el menor resultante de manera independiente.
+	
+	Debemos tener cuidado con una dificultad central: la hamiltonicidad no se comporta bien frente a la contracción. Contraer una parte del grafo puede crear o destruir ciclos hamiltonianos (por ejemplo, el grafo de Petersen se contrae a $K_5$, que sí es hamiltoniano). Por eso, en el sistema solo usaremos dos tipos de reducciones: la propagación de aristas obligatorias en vértices de grado 2, que vimos en las condiciones elementales, y la descomposición por separadores mínimos $S$ de tamaño $\kappa(G)$, en la que la contracción se usa únicamente para descartar grafos y, por tanto, solo en un sentido. Esto último lo desarrollamos en la última subsección.
+	
+	\subsubsection{Teorema de Wagner}
+	\textbf{Teorema de Wagner} \cite{wagner1937}. Un grafo finito es plano si y solo si no contiene a $K_5$ ni a $K_{3,3}$ como menor.
+	
+	\subsubsection{Teorema de Tutte sobre grafos planos}
+	\textbf{Teorema de Tutte.} Todo grafo plano 4-conexo es hamiltoniano \cite{tutte1956}.
+	
+	\subsubsection{Teorema de Harary y Nash-Williams}
+	\textbf{Teorema de Harary--Nash-Williams} \cite{hararynw1965}. Sea $H$ un grafo conexo con al menos tres aristas. El grafo línea $L(H)$ es hamiltoniano si y solo si $H$ contiene un recorrido cerrado dominante, es decir, un recorrido cerrado (sin aristas repetidas) en el que cada arista de $H$ incide en al menos un vértice del recorrido; se admite el recorrido trivial de un solo vértice, que es el caso de las estrellas $K_{1,r}$ con $r \geq 3$.
+	
+	\subsubsection{Descomposición por separadores}
+	\label{sec:descomposicion_separadores}
+	\textbf{Proposición (descomposición por separadores).} Sea $G$ un grafo hamiltoniano y sea $S \subset V(G)$, con $|S| = k$, tal que $G - S$ es disconexo. Entonces $G - S$ tiene a lo sumo $k$ componentes. Si tiene exactamente $k$ componentes $C_1, \dots, C_k$, entonces, tras reenumerar $S = \{s_1, \dots, s_k\}$ y las componentes, todo ciclo hamiltoniano de $G$ tiene la forma
+	\begin{equation}
+		s_1 P_1 s_2 P_2 \cdots s_k P_k s_1,
+	\end{equation}
+	donde cada $P_i$ es un camino hamiltoniano de $C_i$ cuyos extremos son adyacentes a $s_i$ y a $s_{i+1}$ (con $s_{k+1} = s_1$).
+	
+	%--------------------------------------------------
+	\section{Fundamento Computacional}
+	\label{sec:computacional}
+	%--------------------------------------------------
+	\subsection{Visión general}
+	\textbf{Fundamento.} Aquí presentamos las estructuras, algoritmos y herramientas de C++ que sustentan la implementación, de los datos hacia la ejecución; los métodos concretos se detallan en la sección \textit{Algoritmización}. Como referencia general de algoritmos clásicos recomendamos \cite{cormen2022}.
+	
+	\subsection{Datos y herramientas del lenguaje}
+	\textbf{Representación del grafo.} Cada grafo se almacena como una matriz de adyacencia $n \times n$ con una tabla de identificadores de vértices: adyacencia en $O(1)$, recorrido de vecindarios en $O(n)$ y memoria $O(n^2)$, adecuado para órdenes de unas decenas de vértices.
+	
+	\textbf{El formato \texttt{graph6}.} Los grafos provienen de \texttt{graph6} de McKay \cite{mckay}: el primer carácter codifica $n$ ($n+63$ si $n \leq 62$, o \texttt{\textasciitilde} seguido de tres caracteres de 18 bits si $63 \leq n \leq 258047$), seguido de los $\binom{n}{2}$ bits de la matriz triangular superior por columnas ($j=1,\dots,n-1$, $i<j$), agrupados de seis en seis y desplazados en $+63$. El decodificador propio valida el rango ASCII (63--126) y truncamientos.
+	
+	\textbf{Bibliotecas.} Se emplea exclusivamente la biblioteca estándar de C++ \cite{iso2020}: \texttt{iostream}, \texttt{iomanip}, \texttt{fstream}, \texttt{filesystem}, \texttt{string} y \texttt{stdexcept} (E/S, \texttt{.g6} y excepciones); \texttt{vector}, \texttt{utility}, \texttt{map} y \texttt{algorithm} (\texttt{sort}, \texttt{next\_\allowbreak permutation}, \texttt{fill}, \texttt{min}); \texttt{cmath} (\texttt{fabs}, \texttt{log}) y las intrínsecas de GCC/Clang \texttt{\_\_builtin\_\allowbreak ctzll} y \texttt{\_\_builtin\_\allowbreak popcountll} (que limitan la portabilidad); y \texttt{thread}, \texttt{atomic}, \texttt{mutex} y \texttt{chrono} (concurrencia y tiempo).
+	
+	\textbf{Máscaras de bits y punto flotante.} Para $n \leq 64$, cada fila de adyacencia y subconjunto se representan en enteros de 64 bits, ejecutando unión (\texttt{|}), intersección (\texttt{\&}) y conteo de componentes a nivel de bits. Para evitar desbordamientos en Kirchhoff, se acumula $\ln\tau(G)$ en \texttt{long double}, con tolerancia $10^{-7}$ en $\ln\tau(G) \geq \ln n$ (por el límite $\tau(C_n)=n$) y pivotes $< 10^{-12}$ tratados como cero.
+	
+	\subsection{Algoritmos de recorrido y búsqueda}
+	\textbf{DFS y BFS.} Son la base de los recorridos \cite{cormen2022}: DFS iterativo con pila explícita para conexidad (\texttt{desconexoSin}, \texttt{esDesconexo}), componentes (\texttt{componentes\allowbreak Conexas}), bicoloración, ciclos y fragmentos; y BFS para caminos en fragmentos (\texttt{construir\allowbreak Ciclo\allowbreak Nuevo}) y conteo de componentes con máscaras.
+	
+	\textbf{Retroceso, enumeración y memoización.} Si ningún teorema decide el grafo, se aplica \textit{backtracking} (\texttt{es\allowbreak Hamiltoniano\allowbreak DFS}, \texttt{encontrarCaminoDFS}, peor caso $O(n!)$), ordenando vecinos por grado residual mínimo, descartando vértices aislables y podando ramas en $\alpha(G)$ cuando no superan el mejor valor o exceden $\delta(G)$ (el mismo esquema rige la partición de Krausz y el recorrido cerrado dominante). Los subconjuntos de tamaño $k$ se generan como $\binom{n}{k}$ combinaciones; los órdenes cíclicos de un separador fijan el primer elemento con \texttt{next\_\allowbreak permutation} ($(k-1)!$ casos); y la consulta de camino hamiltoniano en $C_i$ entre $s_a$ y $s_b$ se memoiza en una tabla $k \times k \times m$.
+	
+	\subsection{Algoritmos de apoyo y complejidad}
+	\textbf{Eliminación gaussiana y Edmonds.} El determinante del menor laplaciano (Kirchhoff) se calcula en $O(n^3)$ por eliminación gaussiana con pivoteo parcial \cite{golub2013}. Para Tutte en grafos no bipartitos se implementa el algoritmo de Edmonds \cite{edmonds1965} en $O(n^3)$ sobre matriz de adyacencia, contrayendo ciclos impares (\textit{blossoms}).
+	
+	\textbf{Clausura y grafos línea.} La clausura de Bondy--Chvátal \cite{bondychvatal1976} añade aristas $uv$ con $d(u)+d(v) \geq n$ hasta el punto fijo (a lo sumo $\binom{n}{2}$ inserciones). Para hallar $H$ con $L(H)=G$ usamos la caracterización de Krausz \cite{krausz1943} (partición de aristas en cliques con a lo sumo dos cliques por vértice) verificando $L(H) \cong G$.
+	
+	\textbf{Planaridad (DMP).} Nos basamos en DMP \cite{demoucron1964, bondymurty2008}: a partir de un ciclo $C$ (\texttt{encontrarCiclo()}), se extraen sus \textit{fragmentos} y \textit{contactos} en $C$; en lugar de mantener caras admisibles, verificamos si el grafo de conflictos es bipartito y resolvemos cada fragmento recursivamente, en línea con Auslander y Parter \cite{auslander1961}.
+	
+	\textbf{Complejidad.} Empleamos cotas $O(\cdot)$ y tres clases: \textit{NP-completo} (circuito hamiltoniano \cite{karp1972, garey1979}), \textit{co-NP-completo} (1-tenacidad \cite{bauer1990}) y \textit{NP-duro} (calcular $\alpha(G)$); la carga de \texttt{.g6} \cite{hog2023} y la ejecución paralela con temporizador \texttt{thread\_\allowbreak local} se detallan en la sección \textit{Sistema Integrador}.
+	
+	%--------------------------------------------------
+	\section{Algoritmización}
+	\label{sec:algoritmizacion}
+	%--------------------------------------------------
+	\subsection{Visión general}
+	\textbf{Fundamento.} Aquí enlazamos cada resultado de la sección \textit{Fundamentos Matemáticos} con su implementación en C++ sin bibliotecas externas de grafos. Las rutinas se organizan sobre la matriz de adyacencia de \texttt{Grafo} en clases cohesivas: \texttt{OPElementales}, \texttt{Conectividad}, \texttt{Planaridad}, \texttt{CNecesarias}, \texttt{CSuficientes}, \texttt{Menores} y el orquestador \texttt{Sistema\allowbreak Hamiltoniano}.
+	
+	\subsection{Mapa general de teoremas y métodos}
+	\textbf{Explicación.} La Tabla~\ref{tab:mapa_teoremas} resume la correspondencia entre cada resultado teórico y su implementación.
+	
+	\begin{table*}[!htbp]
+		\centering
+		\caption{Correspondencia entre resultados teóricos y métodos del sistema.}
+		\label{tab:mapa_teoremas}
+		\normalsize
+		\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}X@{}}
+			\toprule
+			\textbf{Teorema / Proposición} & \textbf{Clase y método} \\
+			\midrule
+			Descomposición en componentes & \texttt{OPElementales::\allowbreak componentesConexas}, \texttt{esDesconexo} \\
+			Conectividad de Whitney & \texttt{Conectividad::\allowbreak kappa}, \texttt{hallar\allowbreak Conjunto\allowbreak DeCorte\allowbreak Minimo} \\
+			Teorema de Cayley & \texttt{CNecesarias::\allowbreak condicion\allowbreak Arboles\allowbreak Generadores} \\
+			Teorema de Kirchhoff & \texttt{CNecesarias::\allowbreak log\allowbreak Arboles\allowbreak Generadores} \\
+			Condiciones elementales & \texttt{esDesconexo}, \texttt{gradoG}, \texttt{cutV}, \texttt{CNecesarias::\allowbreak refutado\allowbreak Por\allowbreak Particion\allowbreak Bipartita}, \texttt{refutado\allowbreak Por\allowbreak Aristas\allowbreak Forzadas} \\
+			Conteo de árboles ($\tau \geq n$) & \texttt{CNecesarias::\allowbreak condicion\allowbreak Arboles\allowbreak Generadores} \\
+			Tenacidad (1-tenaz) & \texttt{CNecesarias::\allowbreak dureza}, \texttt{dureza\allowbreak Estrategica} \\
+			Tutte (1-factor) y emparejamiento & \texttt{CNecesarias::\allowbreak condicion\allowbreak Emparejamiento}, \texttt{Tutte1Factor} \\
+			Teoremas de Dirac, Ore y Chvátal & \texttt{CSuficientes::\allowbreak Dirac}, \texttt{Ore}, \texttt{Chvatal} \\
+			Clausura de Bondy--Chvátal & \texttt{CSuficientes::\allowbreak clausura\allowbreak Bondy\allowbreak Chvatal} \\
+			Teorema de Chvátal--Erd\H{o}s & \texttt{CSuficientes::\allowbreak Chvatal\allowbreak Erdos\allowbreak Directo} \\
+			Teorema de Wagner & \texttt{Planaridad::\allowbreak evaluarPlanaridad} \\
+			Tutte (grafos planos) & \texttt{CSuficientes::\allowbreak teorema\allowbreak DeTutte} \\
+			Harary y Nash-Williams & \texttt{CSuficientes::\allowbreak Harary\_\allowbreak NashWilliams} \\
+			Descomposición por separadores & \texttt{Menores::\allowbreak es\allowbreak Hamiltoniano\allowbreak Por\allowbreak Menores}, \texttt{Existe\allowbreak Camino\allowbreak Hamiltoniano\allowbreak Componentes} \\
+			\bottomrule
+		\end{tabularx}
+	\end{table*}
+	
+	\subsection{Estructura y conectividad}
+	\textbf{Componentes conexas y vértices de corte.} Mediante DFS iterativo, \texttt{esDesconexo} (con \texttt{desconexoSin}) decide si eliminar un conjunto de vértices desconecta el grafo, \texttt{Conectividad::\allowbreak cutV} verifica si $G - v$ es disconexo para cada $v$, y \texttt{componentes\allowbreak Conexas} extrae las componentes inducidas maximales. Para $n \leq 64$, \texttt{contar\allowbreak Componentes\allowbreak Mascara} realiza el conteo a nivel de bits.
+	
+	\textbf{Teorema de Whitney.} La cota $\kappa(G) \leq \delta(G)$ poda la búsqueda de separadores: \texttt{Conectividad::\allowbreak kappa} descarta 4-conexidad si $\delta(G) < 4$ y, en caso contrario, verifica que ningún corte de tamaño $\leq 3$ desconecte $G$ (decide $\kappa(G) \geq 4$, no calcula $\kappa(G)$). En \texttt{hallar\allowbreak Conjunto\allowbreak DeCorte\allowbreak Minimo}, el tamaño de corte se acota por $\min(\delta(G), \texttt{limiteK})$.
+	
+	\textbf{Teoremas de Cayley y Kirchhoff.} \texttt{CNecesarias::\allowbreak condicion\allowbreak Arboles\allowbreak Generadores} aplica directamente Cayley ($\tau(K_n) = n^{n-2} \geq n$, $n \geq 3$) si \texttt{OPElementales::\allowbreak esCompleto} es verdadero. En otro caso, \texttt{log\allowbreak Arboles\allowbreak Generadores} forma el menor laplaciano $L^{(n)}$ de tamaño $(n-1)\times(n-1)$ y calcula $\ln\det L^{(n)}$ por eliminación gaussiana con pivoteo parcial (evitando desbordamientos y devolviendo un valor negativo si la matriz es singular).
+	
+	\subsection{Condiciones necesarias}
+	\textbf{Condiciones elementales.} Se comprueba $n \geq 3$, conexidad (\texttt{esDesconexo}), $\delta(G) \geq 2$ (\texttt{gradoG}) y ausencia de vértices de corte (\texttt{cutV}). \texttt{refutado\allowbreak Por\allowbreak Particion\allowbreak Bipartita} refuta grafos bipartitos desbalanceados ($|X| \neq |Y|$) por DFS. \texttt{refutado\allowbreak Por\allowbreak Aristas\allowbreak Forzadas} generaliza el caso $d(v)=2$: marca obligatorias las aristas de vértices con dos disponibles, descarta aristas sobrantes en vértices con dos obligatorias y bloquea cierres prematuros de caminos obligatorios; refuta si algún vértice queda con $< 2$ disponibles, $> 2$ obligatorias o se forma un ciclo obligatorio de longitud $< n$.
+	
+	\textbf{Conteo de árboles generadores.} \texttt{condicion\allowbreak Arboles\allowbreak Generadores} evalúa $\ln\tau(G) + 10^{-7} \geq \ln n$, con tolerancia numérica para el caso límite $\tau(C_n) = n$.
+	
+	\textbf{Tenacidad.} Se divide en dos niveles: \texttt{dureza\allowbreak Estrategica} revisa polinómicamente $c(G - S) \leq |S|$ para $|S| \leq 3$ usando máscaras de 64 bits (\texttt{unsigned long long}), por lo que asume $n \leq 64$ (coherente con las instancias experimentales de hasta $|V|=58$; si $n > 64$, devuelve \texttt{true} sin refutar); y para $n \leq \texttt{LIMITE\_\allowbreak EXPONENCIAL}$ (20), \texttt{dureza} recorre exhaustivamente los subconjuntos con $2|S| < n$ (para $2|S| \geq n$ la condición es trivial).
+	
+	\textbf{Teorema de Tutte y condición de emparejamiento.} \texttt{condicion\allowbreak Emparejamiento} usa el algoritmo de Edmonds (\texttt{emparejamiento\allowbreak Maximo}) exigiendo un emparejamiento de tamaño $n/2$ en $G$ si $n$ es par, o de tamaño $(n-1)/2$ en todo $G - v$ si $n$ es impar. Para $n \leq 20$, \texttt{Tutte1Factor} verifica $q(G - S) \leq |S|$ directamente; cuando $n$ es impar excluye $S = \emptyset$ y, como $n - |S| \equiv q(G - S) \pmod{2}$, comprueba la forma equivalente $q(G - S) \leq |S| - 1$.
+	
+	\subsection{Condiciones suficientes}
+	\textbf{Teoremas de Dirac, Ore y Chvátal.} \texttt{Dirac} comprueba $2d(v) \geq n$, \texttt{Ore} evalúa $d(u)+d(v) \geq n$ en pares no adyacentes y \texttt{Chvatal} ordena los grados verificando $d_k \leq k \implies d_{n-k} \geq n - k$ para $k < n/2$. Aunque quedan subsumidos por Bondy--Chvátal, se ejecutan antes por su costo $O(n^2)$ sin copiar la matriz.
+	
+	\textbf{Teorema de Bondy--Chvátal.} \texttt{clausura\allowbreak Bondy\allowbreak Chvatal} copia la matriz, añade iterativamente aristas entre pares no adyacentes con suma de grados $\geq n$ (recalculando grados) hasta el punto fijo y comprueba si resulta $K_n$.
+	
+	\textbf{Teorema de Chvátal--Erd\H{o}s.} \texttt{Chvatal\allowbreak Erdos\allowbreak Directo} usa Whitney ($\kappa(G) \leq \delta(G)$): calcula $\alpha(G)$ por ramificación y poda (\texttt{numero\allowbreak Independencia}), abortando si $\alpha(G) > \delta(G)$. Si $\alpha(G) \leq \delta(G)$ y el costo estimado $\binom{n}{\alpha-1}n^2 \leq \texttt{PRESUPUESTO\_\allowbreak CHVATAL\_\allowbreak ERDOS}$ ($10^8$), verifica $\kappa(G) \geq \alpha(G)$ descartando cortes de tamaño $\leq \alpha(G)-1$ (por simplicidad frente a flujo máximo); si supera el presupuesto, el criterio simplemente se omite.
+	
+	\subsection{Planaridad, menores y grafos línea}
+	\textbf{Teorema de Wagner y planaridad.} Aunque Wagner caracteriza la planaridad por ausencia de $K_5$ y $K_{3,3}$, el código aplica el test tipo DMP de la sección \textit{Fundamento Computacional} (\texttt{encontrarCiclo}, \texttt{extraerFragmentos}, \texttt{obtenerContactos}, \texttt{seCruzan}, \texttt{esGrafo\allowbreak Conflictos\allowbreak Bipartito} y \texttt{evaluarPlanaridad}).
+	
+	\textbf{Teorema de Tutte sobre grafos planos.} \texttt{CSuficientes::\allowbreak teorema\allowbreak DeTutte} evalúa \texttt{Planaridad::\allowbreak evaluar\allowbreak Planaridad(G) \&\& Conectividad::\allowbreak kappa(G)}.
+	
+	\textbf{Teorema de Harary y Nash-Williams.} En \texttt{CSuficientes::\allowbreak Harary\_\allowbreak NashWilliams}, \texttt{hallar\allowbreak Grafo\allowbreak Linea\allowbreak Inverso} reconstruye la raíz $H$ con $L(H) \cong G$ mediante partición en cliques de Krausz (\texttt{particionar\allowbreak Cliques}, \texttt{ampliarClique}); si existe, \texttt{tiene\allowbreak Recorrido\allowbreak Cerrado\allowbreak Dominante} busca por retroceso un recorrido cerrado dominante en $H$.
+	
+	\textbf{Descomposición por separadores.} \texttt{Menores::\allowbreak es\allowbreak Hamiltoniano\allowbreak Por\allowbreak Menores} aplica la subsección \textit{Descomposición por separadores}: descarta casos triviales ($n < 3$, disconexo, $\delta(G) < 2$), aplica Bondy--Chvátal y resuelve con \texttt{es\allowbreak Hamiltoniano\allowbreak DFS} si $n < 9$. Luego halla un corte mínimo $S$ de tamaño $k = \kappa(G)$ y cuenta las $m$ componentes de $G - S$: si $m > k$, refuta; si $m < k$, recurre a \texttt{es\allowbreak Hamiltoniano\allowbreak DFS}. Si $m = k$, exige al menos dos contactos en $S$ por componente, contrae cada componente en un supervértice $C_i$ ($C_i \sim C_j$ si comparten vecino en $S$) y, para $m \geq 3$, exige recursivamente que el cociente sea hamiltoniano. Finalmente, \texttt{camino\allowbreak Hamiltoniano\allowbreak Recursivo} busca un orden cíclico de $S$ y una asignación de componentes verificando cada camino interno con memoización (\texttt{caminoEnComponente}): añade un vértice ápice $w$ de grado 2 unido a ambos extremos en $S$, reduciendo el problema a hamiltonicidad en un grafo menor (o a retroceso si ya no se reduce). Por defecto, \texttt{USAR\_\allowbreak TODOS\_\allowbreak LOS\_\allowbreak CORTES\_\allowbreak MINIMOS} está desactivada, usando el primer corte mínimo hallado en lugar de buscar el de componente máxima más pequeña.
+	
+	%--------------------------------------------------
+	\section{Sistema Integrador}
+	\label{sec:sistema}
+	%--------------------------------------------------
+	\subsection{Visión general}
+	\textbf{Fundamento.} Esta sección integra los módulos en un sistema en cascada de costo creciente para decidir la existencia de ciclos hamiltonianos en grafos simples y finitos: aplica primero filtros y teoremas polinómicos y reserva la búsqueda exacta para las instancias restantes. Aunque distinto del problema del viajante (TSP), decidir hamiltonicidad es su base estructural. El flujo completo se muestra en la Figura~\ref{fig:diagrama_trabajo}.
+	
+	\subsection{Jerarquía de decisión en cascada}
+	\textbf{Fundamento.} Al invocar \texttt{Sistema\allowbreak Hamiltoniano::\allowbreak evaluar(G)}, el grafo recorre cinco etapas:
+	\begin{enumerate}
+		\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+		\item \textbf{Filtros estructurales básicos ($O(1)$--$O(n^3)$):} descarta $n < 3$, grafos disconexos (\texttt{esDesconexo}), $\delta(G) < 2$, bipartitos desbalanceados (\texttt{refutado\allowbreak Por\allowbreak Particion\allowbreak Bipartita}) y vértices de corte (\texttt{cutV}).
+		\item \textbf{Condiciones necesarias polinómicas ($O(n^3)$--$O(n^4)$):} evalúa aristas obligatorias de grado 2 (\texttt{refutado\allowbreak Por\allowbreak Aristas\allowbreak Forzadas}), árboles generadores $\tau(G) \geq n$ (\texttt{condicion\allowbreak Arboles\allowbreak Generadores}), emparejamiento perfecto por Edmonds (\texttt{condicion\allowbreak Emparejamiento}) y tenacidad para $\vert{}S\vert{} \leq 3$ (\texttt{dureza\allowbreak Estrategica}).
+		\item \textbf{Condiciones suficientes:} evalúa criterios de grados en $O(n^2)$ (\texttt{Dirac}, \texttt{Ore}, \texttt{Chvatal}), Tutte plano 4-conexo (\texttt{teoremaDeTutte}), Bondy--Chvátal (\texttt{clausura\allowbreak Bondy\allowbreak Chvatal}), \texttt{Chvatal\allowbreak Erdos\allowbreak Directo} (presupuesto $10^8$) y \texttt{Harary\_\allowbreak NashWilliams}.
+		\item \textbf{Condiciones necesarias exponenciales acotadas ($n \leq 20$):} verifica exhaustivamente con máscaras la tenacidad (\texttt{dureza}), caminos entre componentes para $n < 9$ (\texttt{Existe\allowbreak Camino\allowbreak Hamiltoniano\allowbreak Componentes}) y 1-factor de Tutte (\texttt{Tutte1Factor}).
+		\item \textbf{Descomposición por menores y búsqueda exacta:} \texttt{es\allowbreak Hamiltoniano\allowbreak Por\allowbreak Menores} busca un corte mínimo $S$ ($\vert{}S\vert{}=k=\kappa(G)$) con $m=k$ componentes, valida el grafo cociente y resuelve recursivamente cada componente con vértice ápice $w$; si no aplica, recurre a \texttt{es\allowbreak Hamiltoniano\allowbreak DFS}.
+	\end{enumerate}
+	
+	\textbf{Explicación.} Las condiciones suficientes se ejecutan tras las necesarias polinómicas para no pagar pruebas costosas (como planaridad) en grafos ya refutables, y los criterios de grados preceden a Bondy--Chvátal por su menor costo.
+	
+	\subsection{Motor de evaluación paralela y control de tiempo}
+	\textbf{Fundamento.} El motor concurrente de validación se compone de cuatro elementos:
+	\begin{itemize}
+		\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+		\item \textbf{Carga y verdad de terreno:} \texttt{DatabaseLoader} lee archivos \texttt{.g6} (ignorando líneas vacías y \texttt{\#}); el prefijo \texttt{NH} etiqueta instancias no hamiltonianas y el resto hamiltonianas.
+		\item \textbf{Distribución dinámica por hilos:} $H$ hilos (\texttt{std::\allowbreak thread}) toman índices sin bloqueos vía \texttt{std::\allowbreak atomic<int>}, evaluando cada grafo por referencia constante.
+		\item \textbf{Presupuesto temporal por hilo:} cada hilo usa un reloj \texttt{thread\_\allowbreak local} (\texttt{timeoutMs}); \texttt{verificar\allowbreak Tiempo()} consulta el reloj cada 256 iteraciones (\texttt{\& 255u}) y lanza \texttt{TiempoAgotado} al exceder el límite.
+		\item \textbf{Sincronización y diagnóstico:} \texttt{std::\allowbreak mutex} protege consola y listas compartidas; al finalizar calcula precisión global (excluyendo \textit{timeouts} y errores), exporta inconclusos a \texttt{timeouts.g6}, registra discrepancias en \texttt{errores\_\allowbreak clasificacion.txt} y reporta el conteo por método decisor.
+	\end{itemize}
+	
+	\textbf{Explicación.} \texttt{verificar\allowbreak Tiempo()} actúa en módulos exponenciales y polinómicos costosos, pero no en \texttt{Planaridad} ni \texttt{clausura\allowbreak Bondy\allowbreak Chvatal}; al revisarse cada 256 iteraciones, el límite temporal es aproximado.
+	
+	%--------------------------------------------------
+	\section{Diagrama de Trabajo}
+	\label{sec:diagrama}
+	%--------------------------------------------------
+	La Figura~\ref{fig:diagrama_trabajo} resume el flujo de decisión del sistema: cada grafo entra por la fuente $v_0$, recorre las etapas $E_1$--$E_5$ y termina en uno de los tres estados de salida antes de llegar al nodo de auditoría $v_f$.
+	
+	\begin{figure*}[!t]
+		\centering
+		\resizebox{\textwidth}{!}{%
+			\begin{tikzpicture}[
+				>={Stealth[length=6pt, width=4.5pt]},
+				font=\small,
+				source/.style={circle, draw=black, very thick, fill=gray!18, minimum size=1.55cm, align=center, inner sep=1pt},
+				vertex/.style={circle, draw=black, thick, fill=gray!6, minimum size=1.55cm, align=center, inner sep=1pt},
+				sinkNo/.style={circle, draw=black, thick, double, double distance=1.5pt, fill=gray!18, minimum size=1.5cm, align=center, inner sep=1pt},
+				sinkSi/.style={circle, draw=black, thick, double, double distance=1.5pt, fill=white, minimum size=1.5cm, align=center, inner sep=1pt},
+				sinkTo/.style={circle, draw=black, thick, dashed, fill=gray!4, minimum size=1.5cm, align=center, inner sep=1pt},
+				sinkFin/.style={circle, draw=black, very thick, double, double distance=1.5pt, fill=gray!10, minimum size=1.55cm, align=center, inner sep=1pt},
+				arc/.style={->, thick},
+				lbl/.style={font=\footnotesize, fill=white, inner sep=1.2pt}
+				]
+				% Cadena principal (horizontal)
+				\node[source]  (v0) at (0.0,0) {$\boldsymbol{v_0}$\\[-1pt]Entrada \texttt{.g6}\\[-1pt]$H$ hilos};
+				\node[vertex]  (e1) at (2.45,0) {$\boldsymbol{E_1}$\\[-1pt]Filtros\\[-1pt]{\scriptsize $O(1)$--$O(n^3)$}};
+				\node[vertex]  (e2) at (4.90,0) {$\boldsymbol{E_2}$\\[-1pt]Necesarias\\[-1pt]{\scriptsize $O(n^4)$}};
+				\node[vertex]  (e3) at (7.35,0) {$\boldsymbol{E_3}$\\[-1pt]Suficientes\\[-1pt]{\scriptsize Teoremas}};
+				\node[vertex]  (e4) at (9.80,0) {$\boldsymbol{E_4}$\\[-1pt]Podas exp.\\[-1pt]{\scriptsize $n\le 20$}};
+				\node[vertex]  (e5) at (12.25,0) {$\boldsymbol{E_5}$\\[-1pt]Menores\\[-1pt]y DFS};
+				\node[sinkTo]  (to) at (14.70,0) {$\boldsymbol{S_\tau}$\\[-1pt]Timeout\\[-1pt]\texttt{.g6}};
+				\node[sinkFin] (fin) at (17.15,0) {$\boldsymbol{v_f}$\\[-1pt]Auditoría\\[-1pt]y métricas};
+				% Sumideros
+				\node[sinkNo] (no) at (6.1,3.3)  {$\boldsymbol{S_\bot}$\\[-1pt]No Ham.};
+				\node[sinkSi] (si) at (11.0,-3.3) {$\boldsymbol{S_\top}$\\[-1pt]Sí Ham.};
+				% Cascada
+				\draw[arc] (v0) -- node[lbl,above=1pt,font=\scriptsize] {\texttt{atomic}} (e1);
+				\draw[arc] (e1) -- node[lbl,above=1pt] {pasa} (e2);
+				\draw[arc] (e2) -- node[lbl,above=1pt] {pasa} (e3);
+				\draw[arc] (e3) -- node[lbl,above=1pt] {no aplica} (e4);
+				\draw[arc] (e4) -- node[lbl,above=1pt] {pasa} (e5);
+				\draw[arc,dashed] (e5) -- node[lbl,above=1pt] {$t>T_{\text{máx}}$} (to);
+				\draw[arc,dashed] (to) -- node[lbl,above=1pt] {\texttt{mutex}} (fin);
+				% Hacia No Ham.
+				\draw[arc] (e1) -- node[lbl,pos=.45] {falla} (no);
+				\draw[arc] (e2) -- node[lbl,pos=.45] {falla} (no);
+				\draw[arc] (e4) -- node[lbl,pos=.45] {falla} (no);
+				\draw[arc] (e5) to[bend right=12] node[lbl,pos=.35] {falso} (no);
+				% Hacia Sí Ham.
+				\draw[arc] (e3) -- node[lbl,pos=.45] {cumple} (si);
+				\draw[arc] (e5) -- node[lbl,pos=.5] {verd.} (si);
+				% Auditoría
+				\draw[arc] (no) to[bend left=18] node[lbl,pos=.5] {\texttt{mutex}} (fin);
+				\draw[arc] (si) to[bend right=18] node[lbl,pos=.5] {\texttt{mutex}} (fin);
+			\end{tikzpicture}
+		}
+		\caption{Sistema en cascada como grafo dirigido de decisión. El diagrama muestra el recorrido de cada grafo desde la entrada $v_0$, a través de las etapas $E_1$--$E_5$, hasta los estados de salida: no hamiltoniano ($S_\bot$), hamiltoniano ($S_\top$) y tiempo agotado ($S_\tau$). Todos los resultados convergen en el nodo de auditoría $v_f$, y las líneas discontinuas indican la ruta de las instancias interrumpidas por el límite de tiempo.}
+		\label{fig:diagrama_trabajo}
+	\end{figure*}
+	%--------------------------------------------------
+	\section{Prueba}
+	\label{sec:prueba}
+	%--------------------------------------------------
+	\subsection{Demostración de corrección del sistema}
+	\textbf{Fundamento.} En esta subsección demostramos la corrección formal del sistema en cascada. Dado que el problema del ciclo hamiltoniano es NP-completo y la ejecución está acotada por un presupuesto temporal (\texttt{timeoutMs}), el sistema puede interrumpir instancias difíciles sin emitir veredicto. Por ello, la validación teórica establece dos garantías: (i) \textit{corrección} (todo veredicto booleano emitido es matemáticamente verdadero, sin falsos positivos ni falsos negativos) y (ii) \textit{completitud condicionada} (cuando el orden $n$ o la descomposición por cortes permiten finalizar dentro del límite de tiempo, el sistema decide siempre si el grafo es hamiltoniano).
+	
+	El núcleo no trivial de esta demostración reside en el módulo \texttt{Menores} (subsección \textit{Descomposición por separadores}), donde el grafo se descompone mediante conjuntos de corte mínimos. A continuación desarrollamos de manera autocontenida la caracterización por bloques de corte, el lema del ápice y la prueba por inducción fuerte de \texttt{es\allowbreak Hamiltoniano\allowbreak Por\allowbreak Menores}, para concluir con la corrección global del orquestador \texttt{Sistema\allowbreak Hamiltoniano}.
+	
+	\subsubsection{Convenciones y definiciones para la descomposición}
+	Todos los grafos considerados son simples y finitos. Sea $G = (V, E)$ con $n = |V|$.
+	
+	\begin{definicion}[Ciclo hamiltoniano]
+		Un \textit{ciclo hamiltoniano} de $G$ es una biyección $c \colon \mathbb{Z}_n \to V$, con $n \geq 3$, tal que $c(i)c(i+1) \in E$ para todo $i \in \mathbb{Z}_n$. Diremos que $G$ es \textit{hamiltoniano} si admite un ciclo hamiltoniano.
+	\end{definicion}
+	
+	\begin{definicion}[Bloques de $V \setminus S$]
+		Sea $S \subseteq V$. Una familia $C_1, \dots, C_m$ de subconjuntos de $V$ es una \textit{familia de bloques de $V \setminus S$} si satisface:
+		\begin{enumerate}
+			\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+			\item[\textnormal{(B1)}] cada $C_j \neq \emptyset$ y los conjuntos $C_j$ son disjuntos dos a dos;
+			\item[\textnormal{(B2)}] $C_1 \cup \dots \cup C_m = V \setminus S$;
+			\item[\textnormal{(B3)}] si $j \neq j'$, $u \in C_j$ y $v \in C_{j'}$, entonces $uv \notin E$.
+		\end{enumerate}
+	\end{definicion}
+	
+	Las componentes conexas de $G - S$ cumplen (B1)--(B3). La conexidad interna de cada $C_j$ será consecuencia del teorema de caracterización, por lo que no se exige como hipótesis.
+	
+	\begin{definicion}[Camino $a \overset{C}{\leadsto} b$]
+		Sean $a \neq b$ vértices de $G$ y $C \subseteq V \setminus \{a, b\}$ no vacío, con $|C| = r$. Un camino $a \overset{C}{\leadsto} b$ es una sucesión $(x_0, x_1, \dots, x_{r+1})$ tal que $x_0 = a$, $x_{r+1} = b$, $(x_1, \dots, x_r)$ es una enumeración de $C$ sin repeticiones y $x_t x_{t+1} \in E$ para todo $0 \leq t \leq r$.
+	\end{definicion}
+	
+	\begin{observacion}
+		La existencia de $a \overset{C}{\leadsto} b$ equivale a la existencia de un camino hamiltoniano de $a$ a $b$ en el subgrafo inducido $G[C \cup \{a, b\}]$ (que es lo que verifica \texttt{Camino\allowbreak Hamiltoniano} en el código). En efecto, como $|C \cup \{a, b\}| \geq 3$, ningún camino hamiltoniano $a = y_0, \dots, y_{r+1} = b$ puede emplear la arista $ab$ (solo podría hacerlo si $y_1 = b$, es decir, $r + 1 = 1$); sus vértices interiores son exactamente $C$, lo que justifica que la implementación omita dicha arista.
+	\end{observacion}
+	
+	\subsubsection{Lema de arcos y teorema de caracterización}
+	\begin{lema}[Cota y caso de igualdad]
+		\label{lem:arcos}
+		Sea $G$ un grafo hamiltoniano con ciclo $c \colon \mathbb{Z}_n \to V$. Sea $S \subseteq V$ con $|S| = k \geq 1$ y sea $C_1, \dots, C_m$ una familia de bloques de $V \setminus S$. Entonces:
+		\begin{enumerate}
+			\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+			\item[\textnormal{(a)}] $m \leq k$.
+			\item[\textnormal{(b)}] Si $m = k$, ningún par de posiciones cíclicamente consecutivas de $c$ está ocupado por vértices de $S$, y cada bloque $C_j$ coincide exactamente con el conjunto de vértices de un arco del ciclo.
+		\end{enumerate}
+	\end{lema}
+	
+	\begin{proof}
+		Sea $P = c^{-1}(S) \subseteq \mathbb{Z}_n$; como $c$ es biyección, $|P| = k$. Si $P = \mathbb{Z}_n$, entonces $V \setminus S = \emptyset$ y por (B1) resulta $m = 0 \leq k$. Supongamos en adelante que $P \neq \mathbb{Z}_n$.
+		
+		Para cada $i \in P$ tal que $i + 1 \notin P$, sea $\ell_i \geq 1$ el mayor entero tal que $i + 1, \dots, i + \ell_i \notin P$; llamamos \textit{arco} al conjunto $\alpha_i = \{i + 1, \dots, i + \ell_i\}$. Toda posición $t \notin P$ pertenece a un único arco (retrocediendo cíclicamente desde $t$ se alcanza un primer índice $i \in P$, de modo que $t \in \alpha_i$; la unicidad es inmediata). Sea $a = |\{i \in P : i + 1 \notin P\}|$ el número total de arcos. Se tiene entonces
+		\begin{gather}
+			a \leq |P| = k, \\
+			a = k \iff \text{no existe } i \in P \text{ con } i + 1 \in P.
+		\end{gather}
+		
+		Si $t, t + 1 \in \alpha_i$, entonces $c(t)c(t+1) \in E$ y ambos vértices pertenecen a $V \setminus S$; por (B3) deben caer en el mismo bloque. Por inducción a lo largo de $\alpha_i$, la imagen $c(\alpha_i)$ está contenida en un único bloque $\beta(\alpha_i)$. Además, la aplicación $\beta$ hacia $\{C_1, \dots, C_m\}$ es sobreyectiva: dado cualquier bloque $C_j$, por (B1) existe $x \in C_j$; como $x \notin S$, se escribe $x = c(t)$ con $t \notin P$, luego $t$ pertenece a algún arco $\alpha$, por lo que $x \in C_j \cap \beta(\alpha)$ y, por disyunción de bloques, $\beta(\alpha) = C_j$. En consecuencia, $m \leq a \leq k$, lo que demuestra (a).
+		
+		Para (b), si $m = k$, la cadena $m \leq a \leq k$ fuerza $a = k = m$. De $a = k$ se sigue que no hay posiciones consecutivas en $P$. Asimismo, $\beta$ es una sobreyección entre dos conjuntos finitos de cardinal $k$, y por tanto una biyección. Sea $\alpha^{(j)}$ el único arco con $\beta(\alpha^{(j)}) = C_j$. Sabemos que $c(\alpha^{(j)}) \subseteq C_j$; recíprocamente, si $x \in C_j$, entonces $x = c(t)$ para cierto $t$ en algún arco $\alpha$ con $\beta(\alpha) = C_j$, luego $\alpha = \alpha^{(j)}$. Así, $c(\alpha^{(j)}) = C_j$.
+	\end{proof}
+	
+	\begin{teorema}[Caracterización por bloques de corte]
+		\label{thm:bloques}
+		Sea $S \subseteq V$ con $|S| = k \geq 2$ y sea $C_1, \dots, C_k$ una familia de bloques de $V \setminus S$ con exactamente $k$ bloques. Entonces $G$ es hamiltoniano si y solo si existen:
+		\begin{itemize}
+			\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+			\item una enumeración $s_0, \dots, s_{k-1}$ de $S$ sin repeticiones (con índices en $\mathbb{Z}_k$), y
+			\item una biyección $f \colon \mathbb{Z}_k \to \{1, \dots, k\}$,
+		\end{itemize}
+		tales que, para todo $i \in \mathbb{Z}_k$, existe un camino $s_i \overset{C_{f(i)}}{\leadsto} s_{i+1}$.
+	\end{teorema}
+	
+	\begin{proof}
+		($\Rightarrow$) Sea $c$ un ciclo hamiltoniano de $G$ y apliquemos el Lema~\ref{lem:arcos} con $m = k$. Escribamos $P = \{p_0 < p_1 < \dots < p_{k-1}\} \subseteq \{0, \dots, n-1\}$, poniendo $p_k := p_0 + n$, y definamos $s_i = c(p_i)$ con índices módulo $k$. Los $s_i$ enumeran $S$ sin repeticiones. Por el Lema~\ref{lem:arcos}(b), $p_{i+1} \geq p_i + 2$, y las posiciones $p_i + 1, \dots, p_{i+1} - 1$ conforman exactamente el arco $\alpha_i$ posterior a $p_i$; hay un arco por cada $i \in \mathbb{Z}_k$ y cada bloque es imagen de un único arco. Definimos la biyección $f$ mediante $c(\alpha_i) = C_{f(i)}$. Para cada $i$, sea $r = |C_{f(i)}| = p_{i+1} - p_i - 1 \geq 1$ y $x_t = c(p_i + t)$ para $0 \leq t \leq r + 1$. Entonces $x_0 = s_i$, $x_{r+1} = s_{i+1}$, $(x_1, \dots, x_r)$ enumera $C_{f(i)}$ sin repeticiones por inyectividad de $c$, y $x_t x_{t+1} \in E$ por ser $c$ un ciclo. Luego existe $s_i \overset{C_{f(i)}}{\leadsto} s_{i+1}$.
+		
+		($\Leftarrow$) Para cada $i \in \mathbb{Z}_k$, sea $(x_0^i, \dots, x_{r_i + 1}^i)$ un camino $s_i \overset{C_{f(i)}}{\leadsto} s_{i+1}$, donde $r_i = |C_{f(i)}| \geq 1$. Consideremos la sucesión cerrada
+		\begin{multline}
+			W = \bigl(s_0, x_1^0, \dots, x_{r_0}^0, s_1, x_1^1, \dots, x_{r_1}^1, \\
+			\dots, s_{k-1}, x_1^{k-1}, \dots, x_{r_{k-1}}^{k-1}\bigr),
+		\end{multline}
+		leída cíclicamente. Su longitud es
+		\begin{equation}
+			k + \sum_{i=0}^{k-1} r_i = |S| + \sum_{j=1}^{k} |C_j| = |S| + |V \setminus S| = n,
+		\end{equation}
+		dado que $f$ es biyección y valen (B1)--(B2). Todo vértice de $S$ figura exactamente una vez como algún $s_i$, y todo $v \in V \setminus S$ pertenece a un único bloque $C_j = C_{f(i)}$, apareciendo una sola vez en el $i$-ésimo tramo. Dos términos consecutivos de $W$ son adyacentes: dentro de cada tramo por la Definición~3, y en la transición entre tramos porque $x_{r_i}^i$ es adyacente a $x_{r_i + 1}^i = s_{i+1}$ (con $s_k = s_0$). Finalmente, $n \geq 2k \geq 4 \geq 3$, por lo que $W$ es un ciclo hamiltoniano de $G$.
+	\end{proof}
+	
+	\begin{lema}[Invariancia por rotación]
+		\label{lem:rotacion}
+		Si $(s, f)$ satisface la condición del Teorema~\ref{thm:bloques}, también la satisface $(s', f')$ con $s'_i = s_{i+\ell}$ y $f'(i) = f(i + \ell)$ para todo $\ell \in \mathbb{Z}_k$. En particular, puede fijarse $s_0$ igual a un vértice arbitrario de $S$, bastando explorar las $(k-1)!$ permutaciones de $S$ con primer elemento fijo (\texttt{next\_\allowbreak permutation} a partir del segundo elemento).
+	\end{lema}
+	
+	\begin{proof}
+		La familia de $k$ condiciones de camino de $(s', f')$ es exactamente la de $(s, f)$ reindexada cíclicamente.
+	\end{proof}
+	
+	\subsubsection{Corolarios de poda y lema del ápice}
+	\begin{corolario}[Contacto mínimo con $S$]
+		\label{cor:contacto}
+		Bajo las hipótesis del Teorema~\ref{thm:bloques}, si $G$ es hamiltoniano, cada bloque $C_j$ posee vecinos en al menos dos vértices distintos de $S$.
+	\end{corolario}
+	
+	\begin{proof}
+		Sea $j = f(i)$ y sea $(x_0, \dots, x_{r+1})$ el camino $s_i \overset{C_j}{\leadsto} s_{i+1}$. Como $r \geq 1$, $x_1 \in C_j$ es adyacente a $s_i$ y $x_r \in C_j$ es adyacente a $s_{i+1}$; además $s_i \neq s_{i+1}$ pues $k \geq 2$ y la enumeración no repite. Esto fundamenta el descarte temprano cuando el número de contactos es menor que 2.
+	\end{proof}
+	
+	\begin{corolario}[Grafo menor de bloques]
+		\label{cor:menor}
+		Sea $Q$ el grafo con conjunto de vértices $\{1, \dots, k\}$ en el que $j \sim j'$ si y solo si $j \neq j'$ y existe $s \in S$ con al menos un vecino en $C_j$ y otro en $C_{j'}$. Si $k \geq 3$ y $G$ es hamiltoniano, entonces $Q$ es hamiltoniano.
+	\end{corolario}
+	
+	\begin{proof}
+		Tomemos $(s, f)$ garantizado por el Teorema~\ref{thm:bloques}. La sucesión $(f(0), f(1), \dots, f(k-1))$ es una biyección de $\mathbb{Z}_k$ sobre $V(Q)$ con $k \geq 3$. Para cada $i \in \mathbb{Z}_k$, se cumple $f(i) \neq f(i+1)$ y el vértice $s_{i+1} \in S$ es adyacente tanto al último vértice interior del tramo $i$ (perteneciente a $C_{f(i)}$) como al primero del tramo $i+1$ (perteneciente a $C_{f(i+1)}$). Por tanto $f(i) \sim f(i+1)$ en $Q$, y $Q$ es hamiltoniano.
+	\end{proof}
+	
+	\begin{observacion}
+		Los Corolarios~\ref{cor:contacto} y~\ref{cor:menor} son condiciones \textit{necesarias}, no suficientes; en el código se emplean exclusivamente para podar ramas inviables, mientras que la decisión definitiva la toma el Teorema~\ref{thm:bloques} (\texttt{camino\allowbreak Hamiltoniano\allowbreak Recursivo}).
+	\end{observacion}
+	
+	\begin{lema}[Lema del ápice]
+		\label{lem:apice}
+		Sea $B$ un grafo finito con $|V(B)| \geq 3$ y sean $a \neq b$ dos vértices de $B$. Sea $B^w$ el grafo obtenido al añadir un vértice nuevo $w$ adyacente únicamente a $a$ y a $b$. Entonces $B$ admite un camino hamiltoniano de $a$ a $b$ si y solo si $B^w$ es hamiltoniano.
+	\end{lema}
+	
+	\begin{proof}
+		($\Rightarrow$) Si $a = y_0, \dots, y_t = b$ es un camino hamiltoniano de $B$ ($t + 1 = |V(B)|$), entonces $(y_0, \dots, y_t, w)$ es un ciclo hamiltoniano de $B^w$, pues $y_t w = bw$ y $w y_0 = wa$ son aristas y $|V(B^w)| = |V(B)| + 1 \geq 4$.
+		
+		($\Leftarrow$) Sea $c$ un ciclo hamiltoniano de $B^w$. Como $w$ tiene grado 2 con vecinos $a$ y $b$, sus dos vecinos en $c$ son necesariamente $a$ y $b$. Rotando (e invirtiendo el sentido si $b$ precede a $a$), escribimos $c = (w, a = y_0, y_1, \dots, y_t = b)$. Los vértices $y_0, \dots, y_t$ enumeran $V(B)$ sin repeticiones y cada arista $y_i y_{i+1}$ pertenece a $B^w - w = B$, formando un camino hamiltoniano de $a$ a $b$.
+	\end{proof}
+	
+	Con $B = G[C \cup \{a, b\}]$ y la Observación~1, el Lema~\ref{lem:apice} justifica \texttt{caminoEnComponente}: existe $a \overset{C}{\leadsto} b$ si y solo si $B^w$ es hamiltoniano. Como $|V(B^w)| = |C| + 3$, cuando $|C| + 3 \geq n$ el algoritmo resuelve el subgrafo por búsqueda exhaustiva para garantizar que toda llamada recursiva actúe sobre un grafo de orden estrictamente menor.
+	
+	\subsubsection{Corrección del módulo \texttt{Menores} y del sistema completo}
+	\begin{proposicion}[Corrección de \texttt{es\allowbreak Hamiltoniano\allowbreak Por\allowbreak Menores}]
+		\label{prop:menores}
+		Suponiendo la exactitud de las búsquedas exhaustivas \texttt{es\allowbreak Hamiltoniano\allowbreak DFS} y \texttt{Camino\allowbreak Hamiltoniano}, que \texttt{hallar\allowbreak Conjunto\allowbreak DeCorte\allowbreak Minimo} devuelva conjuntos separadores de $G$ y el teorema de Bondy--Chvátal, el método \texttt{es\allowbreak Hamiltoniano\allowbreak Por\allowbreak Menores(G)} devuelve \texttt{true} si y solo si $G$ es hamiltoniano.
+	\end{proposicion}
+	
+	\begin{proof}
+		Procedemos por inducción fuerte sobre $n = |V(G)|$.
+		\begin{enumerate}
+			\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+			\item Si $n < 3$, $G$ es disconexo o $\delta(G) < 2$, ningún ciclo hamiltoniano existe por definición y el método devuelve \texttt{false}.
+			\item Si la clausura de Bondy--Chvátal es completa, $G$ es hamiltoniano por el teorema homónimo ($n \geq 3$) y se devuelve \texttt{true}. Si $n < 9$, decide \texttt{es\allowbreak Hamiltoniano\allowbreak DFS}, que es exacto.
+			\item Para todo separador $S$ de tamaño $k$, el número $m$ de componentes conexas de $G - S$ cumple $m \geq 2$, luego $k \geq 1$. Si $m > k$, el Lema~\ref{lem:arcos}(a) asegura que $G$ no es hamiltoniano y se devuelve \texttt{false}. Si ningún corte cumple $m = k$, la descomposición no decide y se delega en \texttt{es\allowbreak Hamiltoniano\allowbreak DFS}.
+			\item Si $m = k \geq 2$, los rechazos por los Corolarios~\ref{cor:contacto} y~\ref{cor:menor} (este último mediante recursión sobre el grafo cociente $Q$, de orden $k < n$, correcto por hipótesis inductiva) son válidos. A continuación, el Teorema~\ref{thm:bloques} caracteriza la hamiltonicidad mediante pares $(s, f)$ con caminos $s_i \overset{C_{f(i)}}{\leadsto} s_{i+1}$; el Lema~\ref{lem:rotacion} legitima fijar $s_0$; y cada camino se decide exactamente mediante el Lema~\ref{lem:apice} (recursión en $|C| + 3 < n$ vértices, válida por hipótesis inductiva) o mediante búsqueda exhaustiva cuando $|C| + 3 \geq n$.
+		\end{enumerate}
+	\end{proof}
+	
+	\begin{observacion}
+		En la poda exponencial \texttt{Existe\allowbreak Camino\allowbreak Hamiltoniano\allowbreak Componentes} (etapa 4, para $n < 9$), si ningún corte mínimo cumple $m = k$, el método delega en la búsqueda exacta \texttt{es\allowbreak Hamiltoniano\allowbreak DFS(G)}; en caso contrario decide mediante el Teorema~\ref{thm:bloques}. Como el orquestador solo descarta el grafo cuando devuelve \texttt{false} y avanza a la etapa 5 cuando devuelve \texttt{true}, esta etapa preserva la corrección global sin producir falsos positivos ni falsos negativos.
+	\end{observacion}
+	
+	\begin{teorema}[Corrección global de \texttt{Sistema\allowbreak Hamiltoniano}]
+		Sobre toda instancia $G$ en la que \texttt{Sistema\allowbreak Hamiltoniano::\allowbreak evaluar(G)} finaliza sin agotar el tiempo \texttt{timeoutMs}, el veredicto emitido es matemáticamente exacto. Además, para cualquier cota fija de orden $n$, existe un umbral $T(n)$ tal que si $\texttt{timeoutMs} \geq T(n)$, el sistema es completo (decide toda instancia de orden a lo sumo $n$).
+	\end{teorema}
+	
+	\begin{proof}
+		Por la arquitectura en cascada de la sección \textit{Sistema Integrador}:
+		\begin{enumerate}
+			\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+			\item Toda salida negativa en las etapas 1, 2 y 4 proviene de condiciones necesarias demostradas en las subsecciones \textit{Estructura y conectividad} y \textit{Condiciones necesarias} (o de la Proposición~\ref{prop:menores} en $n < 9$), por lo que no existen falsos negativos.
+			\item Toda salida positiva en la etapa 3 proviene de condiciones suficientes demostradas en las subsecciones \textit{Condiciones suficientes} y \textit{Menores y modificación del grafo}, por lo que no existen falsos positivos.
+			\item Si el grafo alcanza la etapa 5, la Proposición~\ref{prop:menores} garantiza que \texttt{es\allowbreak Hamiltoniano\allowbreak Por\allowbreak Menores(G)} decide con exactitud.
+			\item Si la excepción \texttt{TiempoAgotado} interrumpe el cálculo, la ejecución se aborta sin producir un veredicto booleano, preservando la corrección. Finalmente, como todas las rutinas polinómicas, exponenciales ($O(n 2^n)$) y factoriales ($O(n!)$) realizan un número finito de operaciones acotado por una función $T(n)$ creciente con $n$, basta tomar $\texttt{timeoutMs} \geq T(n)$ para que ninguna rama agote el reloj y toda instancia quede decidida.
+		\end{enumerate}
+	\end{proof}
+	
+	\subsection{Resultados experimentales}
+	\textbf{Fundamento.} Para validar empíricamente el desempeño y la confiabilidad del sistema, se ejecutó una batería de pruebas sobre un conjunto de $20\,244$ grafos en formato \texttt{graph6} extraídos de \textit{House of Graphs} \cite{hog2023} (organizados localmente bajo el prefijo \texttt{NH} para las instancias no hamiltonianas), utilizando 12 hilos trabajadores en paralelo y un límite máximo de ejecución de $3000\text{ ms}$ por instancia. El tiempo total de procesamiento de toda la base de datos fue de 801 segundos (13,35 minutos). Debemos recordar que la etiqueta real de cada grafo se infiere del nombre del archivo que lo contiene, por lo que la exactitud que reportamos se mide respecto de esa convención. Los resultados globales se resumen en la Tabla~\ref{tab:resumen}.
+	
+	\begin{table}[!htbp]
+		\centering
+		\caption{Resumen general de la verificación masiva.}
+		\label{tab:resumen}
+		\normalsize
+		\begin{tabularx}{\columnwidth}{@{}Xr@{}}
+			\toprule
+			\textbf{Métrica de evaluación} & \textbf{Resultado} \\
+			\midrule
+			Total de grafos en el conjunto & $20\,244$ \\
+			Grafos procesados y decididos & $17\,674$ \\
+			Aciertos correctos & $17\,674$ \\
+			Falsos positivos & $0$ \\
+			Falsos negativos & $0$ \\
+			Errores de ejecución (\textit{crash}) & $0$ \\
+			Timeouts ($> 3000\text{ ms}$, excluidos) & $2\,570$ \\
+			\midrule
+			\textbf{Precisión global} & $100{,}00\,\%$ \\
+			Hilos empleados & $12$ \\
+			Tiempo total de ejecución & $801\text{ s}$ \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	\textbf{Explicación.} Como muestra el resumen general (Tabla~\ref{tab:resumen}), el sistema alcanzó una precisión del $100{,}00\,\%$ sobre los $17\,674$ grafos decididos ($87{,}30\,\%$ del total), sin registrar ningún falso positivo, falso negativo ni error de ejecución capturado. Los $2\,570$ grafos restantes ($12{,}70\,\%$) excedieron el umbral de $3000\text{ ms}$ y fueron exportados automáticamente a \texttt{timeouts.g6} para su análisis posterior; estos casos corresponden a instancias difíciles de orden elevado (como grafos no hamiltonianos de hasta $|V| = 58$ vértices) que evaden las obstrucciones polinómicas y saturan la búsqueda exacta.
+	
+	La distribución detallada de los métodos que emitieron el veredicto final sobre las $17\,674$ instancias resueltas se presenta en la Tabla~\ref{tab:metodos}.
+	
+	\begin{table}[!htbp]
+		\centering
+		\caption{Métodos que emitieron el veredicto final.}
+		\label{tab:metodos}
+		\normalsize
+		\begin{tabularx}{\columnwidth}{@{}Xr@{}}
+			\toprule
+			\textbf{Método / Teorema decisor} & \textbf{Resueltos} \\
+			\midrule
+			\multicolumn{2}{@{}l}{\textit{Filtros estructurales básicos ($1\,303$ grafos)}} \\
+			\quad Filtro: Partición bipartita & $714$ \\
+			\quad Filtro: Vértice de corte & $286$ \\
+			\quad Filtro: Grado mínimo $< 2$ & $231$ \\
+			\quad Filtro: Grafo disconexo & $72$ \\
+			\midrule
+			\multicolumn{2}{@{}l}{\textit{Condiciones necesarias / Refutación ($471$ grafos)}} \\
+			\quad Refutación: Aristas forzadas (grado 2) & $358$ \\
+			\quad Refutación: Tenacidad estratégica ($|S| \leq 3$) & $69$ \\
+			\quad Refutación: Sin emparejamiento perfecto & $33$ \\
+			\quad Refutación: Dureza (\textit{Toughness} $< 1$) & $11$ \\
+			\midrule
+			\multicolumn{2}{@{}l}{\textit{Condiciones suficientes / Teoremas ($2\,399$ grafos)}} \\
+			\quad Teorema: Dirac & $829$ \\
+			\quad Teorema: Chvátal--Erd\H{o}s & $380$ \\
+			\quad Teorema: Chvátal & $370$ \\
+			\quad Teorema: Bondy--Chvátal & $331$ \\
+			\quad Teorema: Ore & $291$ \\
+			\quad Teorema: Tutte (planar 4-conexo) & $130$ \\
+			\quad Teorema: Harary--Nash-Williams & $68$ \\
+			\midrule
+			\multicolumn{2}{@{}l}{\textit{Descomposición y búsqueda exacta ($13\,501$ grafos)}} \\
+			\quad Análisis: Menores / DFS (TRUE) & $9\,264$ \\
+			\quad Análisis: Menores / DFS (FALSE) & $4\,237$ \\
+			\midrule
+			\textbf{Total de instancias decididas} & $\mathbf{17\,674}$ \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	Notemos que los métodos que no aparecen en la tabla (el filtro $n < 3$, la cota $\tau(G) \geq n$, la factibilidad de caminos entre componentes para $n < 9$ y la condición del 1-factor de Tutte) no decidieron ninguna instancia, pues los totales ya suman las $17\,674$ instancias resueltas. Del desglose anterior se desprenden cuatro conclusiones relevantes sobre el comportamiento del sistema:
+	\begin{enumerate}
+		\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+		\item \textbf{Efectividad de la poda teórica:} en conjunto, los filtros elementales ($1\,303$), las condiciones necesarias ($471$) y los teoremas suficientes ($2\,399$) resolvieron directamente $4\,173$ grafos ($23{,}61\,\%$ de las instancias decididas) sin necesidad de invocar la descomposición por menores ni la búsqueda exacta. Esto significa que el $76{,}39\,\%$ restante llegó a la etapa final, lo que confirma que la búsqueda exacta sigue siendo el núcleo del sistema para esta base de datos.
+		\item \textbf{Aporte de los criterios estructurales no triviales:} entre los filtros, el más productivo fue la partición bipartita desbalanceada ($714$). Entre las condiciones suficientes, más allá de los criterios clásicos de densidad como Dirac ($829$), sobresale la contribución de Chvátal--Erd\H{o}s ($380$), el teorema de Tutte para grafos planos 4-conexos ($130$) y la caracterización de grafos línea de Harary--Nash-Williams ($68$), que permiten certificar familias dispersas que no satisfacen cotas de grados. Entre las refutaciones, la propagación de aristas forzadas en vértices de grado 2 ($358$) y la tenacidad estratégica ($69$) fueron las más productivas.
+		\item \textbf{Alcance limitado de la cota de árboles generadores:} la condición $\tau(G) \geq n$ no descartó ningún grafo de esta base de datos, lo cual es coherente con que los grafos 2-conexos suelen tener muchos más árboles generadores que $n$; sirve, sobre todo, para detectar grafos muy dispersos.
+		\item \textbf{Resolución exacta por menores y DFS:} el núcleo de descomposición por cortes mínimos y búsqueda en profundidad resolvió las $13\,501$ instancias restantes ($9\,264$ positivas y $4\,237$ negativas) sin ninguna discrepancia respecto de las etiquetas, lo cual respalda empíricamente la reducción por vértice ápice y el respaldo iterativo, aunque no sustituye a la demostración formal.
+	\end{enumerate}
+	
+	%--------------------------------------------------
+	\section{Conclusiones y Reflexión}
+	\label{sec:conclusiones}
+	%--------------------------------------------------
+	El desarrollo del software aquí presentado representó un trabajo de varios meses, apoyado en herramientas modernas para la depuración de errores, la revisión de estilo y la corrección ortográfica. A nivel personal, este proceso resultó sumamente gratificante y espero que el trabajo sea de utilidad para el lector; sin embargo, resulta necesario continuar investigando y aportando en este campo de la ciencia de la computación y la matemática discreta.
+	
+	Durante la implementación y las pruebas surgieron diversos obstáculos, entre ellos las limitaciones de recursos computacionales frente a un problema de alta complejidad combinatoria. Precisamente por ello, ciertas instancias de mayor orden o dificultad quedaron excluidas al superar el límite de tiempo establecido. A pesar de esta restricción, el sistema logra decidir la hamiltonicidad de un amplio conjunto de grafos en tiempos razonables y ofrece una utilidad algorítmica concreta para aplicaciones habituales.
+	
+	\section{Agradecimientos}
+	Finalmente, agradezco el apoyo brindado durante la elaboración de este trabajo, así como el tiempo y la atención de quienes revisaron o acompañaron este proceso.
+	
+	%--------------------------------------------------
+	% REFERENCIAS (9pt Times, formato IEEE, sin hipervínculos activos, línea en blanco entre referencias)
+	%--------------------------------------------------
+	\balance
+	\begin{thebibliography}{99}
+		\bibitem{karp1972} R. M. Karp, ``Reducibility Among Combinatorial Problems,'' in \textit{Complexity of Computer Computations}, R. E. Miller and J. W. Thatcher, Eds. New York, NY, USA: Plenum, 1972, pp. 85--103.
+		\bibitem{bondymurty2008} J. A. Bondy and U. S. R. Murty, \textit{Graph Theory}, Graduate Texts in Mathematics, vol. 244. London, U.K.: Springer, 2008.
+		\bibitem{whitney1932} H. Whitney, ``Congruent graphs and the connectivity of graphs,'' \textit{Amer. J. Math.}, vol. 54, pp. 150--168, 1932.
+		\bibitem{cayley1889} A. Cayley, ``A theorem on trees,'' \textit{Quart. J. Pure Appl. Math.}, vol. 23, pp. 376--378, 1889.
+		\bibitem{kirchhoff1847} G. Kirchhoff, ``Über die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird,'' \textit{Ann. Phys. Chem.}, vol. 72, pp. 497--508, 1847.
+		\bibitem{chvatal1973} V. Chvátal, ``Tough graphs and Hamiltonian circuits,'' \textit{Discrete Math.}, vol. 5, pp. 215--228, 1973.
+		\bibitem{tutte1947} W. T. Tutte, ``The factorization of linear graphs,'' \textit{J. London Math. Soc.}, vol. 22, pp. 107--111, 1947.
+		\bibitem{dirac1952} G. A. Dirac, ``Some theorems on abstract graphs,'' \textit{Proc. London Math. Soc.}, ser. 3, vol. 2, pp. 69--81, 1952.
+		\bibitem{ore1960} O. Ore, ``Note on Hamilton circuits,'' \textit{Amer. Math. Monthly}, vol. 67, p. 55, 1960.
+		\bibitem{bondychvatal1976} J. A. Bondy and V. Chvátal, ``A method in graph theory,'' \textit{Discrete Math.}, vol. 15, pp. 111--135, 1976, doi: 10.1016/0012-365X(76)90078-9.
+		\bibitem{chvatal1972} V. Chvátal, ``On Hamilton's ideals,'' \textit{J. Combin. Theory Ser. B}, vol. 12, pp. 163--168, 1972, doi: 10.1016/0095-8956(72)90020-2.
+		\bibitem{chvatalerdos1972} V. Chvátal and P. Erd\H{o}s, ``A note on Hamiltonian circuits,'' \textit{Discrete Math.}, vol. 2, pp. 111--113, 1972, doi: 10.1016/0012-365X(72)90079-9.
+		\bibitem{wagner1937} K. Wagner, ``Über eine Eigenschaft der ebenen Komplexe,'' \textit{Math. Ann.}, vol. 114, pp. 570--590, 1937.
+		\bibitem{tutte1956} W. T. Tutte, ``A theorem on planar graphs,'' \textit{Trans. Amer. Math. Soc.}, vol. 82, pp. 99--116, 1956.
+		\bibitem{hararynw1965} F. Harary and C. St. J. A. Nash-Williams, ``On eulerian and hamiltonian graphs and line graphs,'' \textit{Canad. Math. Bull.}, vol. 8, pp. 701--709, 1965, doi: 10.4153/CMB-1965-051-3.
+		\bibitem{cormen2022} T. H. Cormen \textit{et al.}, \textit{Introduction to Algorithms}, 4th ed. Cambridge, MA, USA: MIT Press, 2022.
+		\bibitem{mckay} B. D. McKay, ``Description of graph6, sparse6 and digraph6 encodings.'' [Online]. Available: https://\allowbreak users.cecs.\allowbreak anu.edu.au/\allowbreak\textasciitilde bdm/\allowbreak data/\allowbreak formats.txt
+		\bibitem{iso2020} ISO/IEC 14882:2020, \textit{Programming languages -- C++}. Geneva, Switzerland: ISO, 2020.
+		\bibitem{golub2013} G. H. Golub and C. F. Van Loan, \textit{Matrix Computations}, 4th ed. Baltimore, MD, USA: Johns Hopkins Univ. Press, 2013.
+		\bibitem{edmonds1965} J. Edmonds, ``Paths, trees, and flowers,'' \textit{Canad. J. Math.}, vol. 17, pp. 449--467, 1965.
+		\bibitem{krausz1943} J. Krausz, ``Démonstration nouvelle d'un théorème de Whitney sur les réseaux,'' \textit{Mat. Fiz. Lapok}, vol. 50, pp. 75--85, 1943.
+		\bibitem{demoucron1964} G. Demoucron \textit{et al.}, ``Graphes planaires: reconnaissance et construction de représentations planaires topologiques,'' \textit{Rev. Française Recherche Opérationnelle}, vol. 8, pp. 33--47, 1964.
+		\bibitem{auslander1961} L. Auslander and S. V. Parter, ``On imbedding graphs in the sphere,'' \textit{J. Math. Mech.}, vol. 10, pp. 517--523, 1961.
+		\bibitem{garey1979} M. R. Garey and D. S. Johnson, \textit{Computers and Intractability: A Guide to the Theory of NP-Completeness}. San Francisco, CA, USA: W. H. Freeman, 1979.
+		\bibitem{bauer1990} D. Bauer \textit{et al.}, ``Recognizing tough graphs is NP-hard,'' \textit{Discrete Appl. Math.}, vol. 28, pp. 191--195, 1990, doi: 10.1016/0166-218X(90)90001-S.
+		\bibitem{hog2023} K. Coolsaet \textit{et al.}, ``House of Graphs 2.0: A database of interesting graphs and more,'' \textit{Discrete Appl. Math.}, vol. 325, pp. 97--107, 2023, doi: 10.1016/j.dam.2022.10.013.
+	\end{thebibliography}
+	
+	%--------------------------------------------------
+	% ACERCA DEL AUTOR (Plantilla: 12pt debajo de Referencias, nombre en negrita)
+	% Nota de la plantilla: omitir esta sección para la primera revisión anónima
+	% e incluirla en la versión final (camera-ready).
+	%--------------------------------------------------
+	\section{Acerca del Autor}
+	\textbf{Astete Ossio Quetzal} es estudiante de la Licenciatura en Informática -- Mención Ciencia de Datos en la Universidad Mayor de San Andrés.
+	
+\end{document}
