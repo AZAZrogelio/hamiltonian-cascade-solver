@@ -13,6 +13,7 @@
 #include <atomic>
 #include <mutex>
 #include <map>
+#include <cstdlib>
 
 using namespace std;
 
@@ -334,6 +335,9 @@ public:
 
     static vector<unsigned long long> mascarasAdyacencia(const Grafo& G) {
         int n = G.getNumVertices();
+        if (n > 64) {
+            throw std::invalid_argument("mascarasAdyacencia requiere n <= 64.");
+        }
         const auto& adj = G.getMatriz();
         vector<unsigned long long> masks(n, 0ULL);
         for (int i = 0; i < n; i++) {
@@ -776,6 +780,7 @@ private:
     }
 
     static bool evaluarPlanaridadConCiclo(const Grafo& G, const vector<int>& ciclo) {
+        verificarTiempo();
         if (ciclo.empty()) return true;
         vector<vector<int>> fragmentos = extraerFragmentos(G, ciclo);
         if (fragmentos.empty()) return true;
@@ -1172,12 +1177,17 @@ public:
 // ============================================================================
 class CSuficientes {
 private:
-    static void maxIndependenciaRecursivo(const Grafo& G, int v, vector<int>& actual, int& maxInd, int limite) {
+    static void maxIndependenciaRecursivo(const Grafo& G, int v, vector<int>& actual,
+                                          int& maxInd, int limite, long long& presupuestoNodos) {
         verificarTiempo();
+        if (maxInd > limite) return;
+        if (--presupuestoNodos < 0) {
+            maxInd = limite + 1;
+            return;
+        }
         int n = G.getNumVertices();
         const auto& adj = G.getMatriz();
 
-        if (maxInd > limite) return;
         if ((int)actual.size() + (n - v) <= maxInd) return;
         if (v == n) {
             if ((int)actual.size() > maxInd) {
@@ -1196,24 +1206,56 @@ private:
 
         if (esIndependiente) {
             actual.push_back(v);
-            maxIndependenciaRecursivo(G, v + 1, actual, maxInd, limite);
+            maxIndependenciaRecursivo(G, v + 1, actual, maxInd, limite, presupuestoNodos);
             actual.pop_back();
         }
-        maxIndependenciaRecursivo(G, v + 1, actual, maxInd, limite);
+        maxIndependenciaRecursivo(G, v + 1, actual, maxInd, limite, presupuestoNodos);
     }
 
-    static int numeroIndependencia(const Grafo& G, int limite = 1 << 30) {
+    static int numeroIndependencia(const Grafo& G, int limite = 1 << 30, long long presupuestoNodos = 200000LL) {
         int maxInd = 0;
         vector<int> actual;
-        maxIndependenciaRecursivo(G, 0, actual, maxInd, limite);
+        maxIndependenciaRecursivo(G, 0, actual, maxInd, limite, presupuestoNodos);
         return maxInd;
+    }
+
+    static bool tieneGarraK13(const Grafo& G) {
+        int n = G.getNumVertices();
+        const auto& adj = G.getMatriz();
+        vector<int> vecinos;
+        vecinos.reserve(n);
+        for (int v = 0; v < n; v++) {
+            verificarTiempo();
+            vecinos.clear();
+            for (int u = 0; u < n; u++) {
+                if (adj[v][u] != 0) vecinos.push_back(u);
+            }
+            int deg = (int)vecinos.size();
+            if (deg < 3) continue;
+            for (int i = 0; i < deg; i++) {
+                int a = vecinos[i];
+                for (int j = i + 1; j < deg; j++) {
+                    int b = vecinos[j];
+                    if (adj[a][b] != 0) continue;
+                    for (int k = j + 1; k < deg; k++) {
+                        int c = vecinos[k];
+                        if (adj[a][c] == 0 && adj[b][c] == 0) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     static bool buscarRecorridoCerradoDFS(const Grafo& G, int actual, int start, int longitud,
                                           vector<vector<char>>& aristaUsada,
                                           vector<int>& vecesVisitado,
-                                          int aristasRestantes, int totalAristas) {
+                                          int aristasRestantes, int totalAristas,
+                                          long long& presupuestoNodos) {
         verificarTiempo();
+        if (--presupuestoNodos < 0) return false;
         int n = G.getNumVertices();
         const auto& adj = G.getMatriz();
 
@@ -1238,12 +1280,14 @@ private:
 
                 vecesVisitado[sig]++;
                 if (buscarRecorridoCerradoDFS(G, sig, start, longitud + 1, aristaUsada,
-                                              vecesVisitado, aristasRestantes - nuevasDominadas, totalAristas)) {
+                                              vecesVisitado, aristasRestantes - nuevasDominadas,
+                                              totalAristas, presupuestoNodos)) {
                     return true;
                 }
                 vecesVisitado[sig]--;
                 aristaUsada[actual][sig] = 0;
                 aristaUsada[sig][actual] = 0;
+                if (presupuestoNodos < 0) return false;
             }
         }
         return false;
@@ -1272,14 +1316,17 @@ private:
             if (grado[i] == numAristas) return true;
         }
 
+        long long presupuestoNodos = 100000LL;
         for (int start = 0; start < n; start++) {
             if (grado[start] < 2) continue;
+            if (presupuestoNodos <= 0) return false;
             vector<vector<char>> aristaUsada(n, vector<char>(n, 0));
             vector<int> vecesVisitado(n, 0);
             vecesVisitado[start] = 1;
             int aristasRestantes = numAristas - grado[start];
 
-            if (buscarRecorridoCerradoDFS(G, start, start, 0, aristaUsada, vecesVisitado, aristasRestantes, numAristas)) {
+            if (buscarRecorridoCerradoDFS(G, start, start, 0, aristaUsada, vecesVisitado,
+                                          aristasRestantes, numAristas, presupuestoNodos)) {
                 return true;
             }
         }
@@ -1288,8 +1335,10 @@ private:
 
     static bool ampliarClique(const Grafo& G, int u, int v, const vector<int>& cand, int desde,
                               vector<int>& S, vector<vector<char>>& cubierta,
-                              vector<int>& cuenta, vector<vector<int>>& cliques, int start_i) {
+                              vector<int>& cuenta, vector<vector<int>>& cliques, int start_i,
+                              long long& presupuestoNodos) {
         verificarTiempo();
+        if (--presupuestoNodos < 0) return false;
         const auto& adj = G.getMatriz();
         vector<int> C;
         C.push_back(u);
@@ -1305,7 +1354,7 @@ private:
         }
         cliques.push_back(C);
 
-        if (particionarCliques(G, cubierta, cuenta, cliques, start_i)) {
+        if (particionarCliques(G, cubierta, cuenta, cliques, start_i, presupuestoNodos)) {
             return true;
         }
 
@@ -1317,6 +1366,7 @@ private:
                 cubierta[C[b]][C[a]] = 0;
             }
         }
+        if (presupuestoNodos < 0) return false;
 
         for (int i = desde; i < (int)cand.size(); i++) {
             int w = cand[i];
@@ -1331,17 +1381,19 @@ private:
             if (!compatible) continue;
 
             S.push_back(w);
-            if (ampliarClique(G, u, v, cand, i + 1, S, cubierta, cuenta, cliques, start_i)) {
+            if (ampliarClique(G, u, v, cand, i + 1, S, cubierta, cuenta, cliques, start_i, presupuestoNodos)) {
                 return true;
             }
             S.pop_back();
+            if (presupuestoNodos < 0) return false;
         }
         return false;
     }
 
     static bool particionarCliques(const Grafo& G, vector<vector<char>>& cubierta, vector<int>& cuenta,
-                                   vector<vector<int>>& cliques, int start_i = 0) {
+                                   vector<vector<int>>& cliques, int start_i, long long& presupuestoNodos) {
         verificarTiempo();
+        if (--presupuestoNodos < 0) return false;
         int n = G.getNumVertices();
         const auto& adj = G.getMatriz();
 
@@ -1368,7 +1420,7 @@ private:
         }
 
         vector<int> S;
-        return ampliarClique(G, u, v, cand, 0, S, cubierta, cuenta, cliques, u);
+        return ampliarClique(G, u, v, cand, 0, S, cubierta, cuenta, cliques, u, presupuestoNodos);
     }
 
     static Grafo hallarGrafoLineaInverso(const Grafo& G, bool& existe, vector<pair<string, string>>* extremos = nullptr) {
@@ -1377,11 +1429,15 @@ private:
         const auto& adj = G.getMatriz();
         existe = false;
         if (extremos) extremos->clear();
+        if (tieneGarraK13(G)) {
+            return Grafo();
+        }
 
         vector<vector<char>> cubierta(n, vector<char>(n, 0));
         vector<int> cuenta(n, 0);
         vector<vector<int>> cliques;
-        if (!particionarCliques(G, cubierta, cuenta, cliques)) {
+        long long presupuestoNodos = 100000LL;
+        if (!particionarCliques(G, cubierta, cuenta, cliques, 0, presupuestoNodos)) {
             return Grafo();
         }
 
@@ -1484,38 +1540,54 @@ public:
         int n = G.getNumVertices();
         if (n <= 2) return false;
         vector<vector<int>> clausura = G.getMatriz();
-        bool aristaAnadida;
+        vector<int> grado(n, 0);
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                if (clausura[i][j] != 0) {
+                    grado[i]++;
+                    grado[j]++;
+                }
+            }
+        }
 
+        bool aristaAnadida;
         do {
+            verificarTiempo();
             aristaAnadida = false;
             for (int i = 0; i < n; i++) {
                 for (int j = i + 1; j < n; j++) {
-                    if (clausura[i][j] == 0) {
-                        int gradoI = 0, gradoJ = 0;
-                        for (int k = 0; k < n; k++) {
-                            if (clausura[i][k] != 0) gradoI++;
-                            if (clausura[j][k] != 0) gradoJ++;
-                        }
-                        if (gradoI + gradoJ >= n) {
-                            clausura[i][j] = 1;
-                            clausura[j][i] = 1;
-                            aristaAnadida = true;
-                        }
+                    if (clausura[i][j] == 0 && grado[i] + grado[j] >= n) {
+                        clausura[i][j] = 1;
+                        clausura[j][i] = 1;
+                        grado[i]++;
+                        grado[j]++;
+                        aristaAnadida = true;
                     }
                 }
             }
         } while (aristaAnadida);
 
         for (int i = 0; i < n; i++) {
-            for (int j = i + 1; j < n; j++) {
-                if (clausura[i][j] == 0) return false;
-            }
+            if (grado[i] != n - 1) return false;
         }
         return true;
     }
 
     static bool teoremaDeTutte(const Grafo& G) {
-        if (G.getNumVertices() < 3) return false;
+        int n = G.getNumVertices();
+        if (n < 5) return false;
+        const auto& adj = G.getMatriz();
+        int numAristas = 0;
+        for (int i = 0; i < n; i++) {
+            int deg = 0;
+            for (int j = 0; j < n; j++) {
+                if (adj[i][j] != 0) deg++;
+            }
+            if (deg < 4) return false;
+            numAristas += deg;
+        }
+        numAristas /= 2;
+        if (numAristas > 3 * n - 6) return false;
         return Planaridad::evaluarPlanaridad(G) && Conectividad::kappa(G);
     }
 
@@ -1547,53 +1619,75 @@ public:
 // ============================================================================
 class Menores {
 private:
-    static bool esHamiltonianoDFS(const Grafo& G) {
+    static bool esHamiltonianoDFSRec(const Grafo& G, int actual, int visitados,
+                                     vector<char>& visitado) {
+        verificarTiempo();
         int n = G.getNumVertices();
-        if (n <= 2) return false;
         const auto& adj = G.getMatriz();
 
-        vector<bool> visitado(n, false);
-        vector<int> camino(n, -1);
-        vector<int> vecino_actual(n + 1, 0);
-        camino[0] = 0;
-        visitado[0] = true;
-        int k = 1;
+        if (visitados == n) {
+            return adj[actual][0] != 0;
+        }
 
-        while (k > 0) {
-            verificarTiempo();
-            if (k == n) {
-                int ultimo_vertice = camino[n - 1];
-                if (adj[ultimo_vertice][0] != 0) {
-                    return true;
-                }
-                k--;
-                visitado[camino[k]] = false;
+        bool esUltimo = (visitados + 1 == n);
+        vector<pair<int, int>> vecinosOrdenados;
+        vecinosOrdenados.reserve(n);
+
+        for (int v = 0; v < n; v++) {
+            if (adj[actual][v] == 0 || visitado[v]) continue;
+            if (esUltimo) {
+                if (adj[v][0] != 0) return true;
                 continue;
             }
+            int gradoResidual = 0;
+            for (int k = 0; k < n; k++) {
+                if (adj[v][k] != 0 && !visitado[k]) gradoResidual++;
+            }
+            if (gradoResidual == 0) continue;
+            vecinosOrdenados.push_back({gradoResidual, v});
+        }
+        if (esUltimo) return false;
 
-            int u = camino[k - 1];
-            bool avanzo = false;
-            while (vecino_actual[k] < n) {
-                int v = vecino_actual[k];
-                vecino_actual[k]++;
-                if (adj[u][v] != 0 && !visitado[v]) {
-                    camino[k] = v;
-                    visitado[v] = true;
-                    vecino_actual[k + 1] = 0;
-                    k++;
-                    avanzo = true;
+        sort(vecinosOrdenados.begin(), vecinosOrdenados.end());
+        for (size_t i = 0; i < vecinosOrdenados.size(); i++) {
+            int v = vecinosOrdenados[i].second;
+            visitado[v] = 1;
+
+            bool viable = false;
+            for (int k = 0; k < n; k++) {
+                if (!visitado[k] && adj[0][k] != 0) {
+                    viable = true;
                     break;
                 }
             }
-
-            if (!avanzo) {
-                k--;
-                if (k > 0) {
-                    visitado[camino[k]] = false;
+            if (viable) {
+                for (int w = 0; w < n; w++) {
+                    if (visitado[w]) continue;
+                    int salidas = (adj[w][v] != 0 ? 1 : 0) + (adj[w][0] != 0 ? 1 : 0);
+                    for (int k = 0; k < n && salidas < 2; k++) {
+                        if (!visitado[k] && adj[w][k] != 0) salidas++;
+                    }
+                    if (salidas < 2) {
+                        viable = false;
+                        break;
+                    }
                 }
             }
+
+            if (viable && esHamiltonianoDFSRec(G, v, visitados + 1, visitado)) {
+                return true;
+            }
+            visitado[v] = 0;
         }
         return false;
+    }
+
+    static bool esHamiltonianoDFS(const Grafo& G) {
+        int n = G.getNumVertices();
+        if (n <= 2) return false;
+        vector<char> visitado(n, 0);
+        visitado[0] = 1;
+        return esHamiltonianoDFSRec(G, 0, 1, visitado);
     }
 
     static bool encontrarCaminoDFS(const Grafo& G, int indiceActual, int indiceFin,
@@ -1911,7 +2005,7 @@ public:
             return {false, "Refutacion: Aristas Forzadas (Grado 2)"};
         if (!CNecesarias::condicionArbolesGeneradores(G))
             return {false, "Refutacion: Arboles Generadores (tau < n)"};
-        if (!CNecesarias::condicionEmparejamiento(G))
+        if (n > LIMITE_EXPONENCIAL && !CNecesarias::condicionEmparejamiento(G))
             return {false, "Refutacion: Sin Emparejamiento Perfecto"};
         if (!CNecesarias::durezaEstrategica(G, 3))
             return {false, "Refutacion: Tenacidad Estrategica (|S| <= 3)"};
@@ -1933,14 +2027,15 @@ public:
             return {true, "Teorema: Harary-Nash-Williams"};
 
         // Condiciones necesarias exponenciales (para n <= LIMITE_EXPONENCIAL)
+        if (!CNecesarias::Tutte1Factor(G))
+            return {false, "Refutacion: Tutte 1-Factor"};
         if (!CNecesarias::dureza(G))
             return {false, "Refutacion: Dureza (Toughness < 1)"};
         if (n < 9) {
-            if (!Menores::ExisteCaminoHamiltonianoComponentes(G))
-                return {false, "Refutacion: Camino Componentes (n < 9)"};
+            bool esHC = Menores::ExisteCaminoHamiltonianoComponentes(G);
+            return {esHC, esHC ? "Analisis: Camino Componentes (n < 9, TRUE)"
+                               : "Refutacion: Camino Componentes (n < 9)"};
         }
-        if (!CNecesarias::Tutte1Factor(G))
-            return {false, "Refutacion: Tutte 1-Factor"};
 
         bool esH = Menores::esHamiltonianoPorMenores(G);
         return {esH, esH ? "Analisis: Menores / DFS (TRUE)" : "Analisis: Menores / DFS (FALSE)"};
