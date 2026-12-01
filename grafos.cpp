@@ -375,6 +375,96 @@ public:
 // ============================================================================
 class Conectividad {
 private:
+    struct AristaFlujo {
+        int destino;
+        int rev;
+        int cap;
+    };
+
+    static bool corteMinimoST(const Grafo& G, int s, int t, int limite, vector<int>& corteSalida) {
+        int n = G.getNumVertices();
+        const auto& adj = G.getMatriz();
+        int totalNodos = 2 * n;
+        int fuente = 2 * s + 1;
+        int sumidero = 2 * t;
+        const int INF = n + 1;
+
+        vector<vector<AristaFlujo>> red(totalNodos);
+        auto agregarArista = [&](int u, int v, int cap) {
+            int ru = (int)red[v].size();
+            int rv = (int)red[u].size();
+            red[u].push_back({v, ru, cap});
+            red[v].push_back({u, rv, 0});
+        };
+
+        for (int v = 0; v < n; v++) {
+            if (v != s && v != t) {
+                agregarArista(2 * v, 2 * v + 1, 1);
+            }
+        }
+        for (int u = 0; u < n; u++) {
+            for (int v = u + 1; v < n; v++) {
+                if (adj[u][v] != 0) {
+                    agregarArista(2 * u + 1, 2 * v, INF);
+                    agregarArista(2 * v + 1, 2 * u, INF);
+                }
+            }
+        }
+
+        int flujo = 0;
+        vector<int> padreNodo(totalNodos);
+        vector<int> padreArista(totalNodos);
+        vector<int> cola;
+        cola.reserve(totalNodos);
+
+        while (flujo < limite) {
+            verificarTiempo();
+            fill(padreNodo.begin(), padreNodo.end(), -1);
+            cola.clear();
+            cola.push_back(fuente);
+            padreNodo[fuente] = fuente;
+
+            for (size_t qh = 0; qh < cola.size() && padreNodo[sumidero] == -1; qh++) {
+                int u = cola[qh];
+                for (int i = 0; i < (int)red[u].size(); i++) {
+                    const AristaFlujo& e = red[u][i];
+                    if (e.cap > 0 && padreNodo[e.destino] == -1) {
+                        padreNodo[e.destino] = u;
+                        padreArista[e.destino] = i;
+                        if (e.destino == sumidero) break;
+                        cola.push_back(e.destino);
+                    }
+                }
+            }
+
+            if (padreNodo[sumidero] == -1) break;
+
+            int aumento = INF;
+            for (int v = sumidero; v != fuente; v = padreNodo[v]) {
+                int u = padreNodo[v];
+                aumento = std::min(aumento, red[u][padreArista[v]].cap);
+            }
+            for (int v = sumidero; v != fuente; v = padreNodo[v]) {
+                int u = padreNodo[v];
+                int idx = padreArista[v];
+                red[u][idx].cap -= aumento;
+                red[v][red[u][idx].rev].cap += aumento;
+            }
+            flujo += aumento;
+        }
+
+        if (flujo >= limite) return false;
+
+        corteSalida.clear();
+        for (int v = 0; v < n; v++) {
+            if (v == s || v == t) continue;
+            if (padreNodo[2 * v] != -1 && padreNodo[2 * v + 1] == -1) {
+                corteSalida.push_back(v);
+            }
+        }
+        return true;
+    }
+
     static bool buscarCortesRec(const Grafo& G, int inicio, int k, vector<int>& sel,
                                 vector<char>& elim, vector<vector<string>>& salida,
                                 bool soloPrimero) {
@@ -460,15 +550,75 @@ public:
     static vector<vector<string>> hallarConjuntoDeCorteMinimo(const Grafo& G,
                                                               bool soloPrimero = true,
                                                               int limiteK = (1 << 30)) {
-        int topeK = std::min(OPElementales::gradoG(G)[0], limiteK);
-        for (int k = 1; k <= topeK; k++) {
-            vector<vector<string>> r = soloPrimero ? hallarPrimerConjuntoDeCorte(G, k)
-                                                   : hallarConjuntosDeCorte(G, k);
-            if (!r.empty()) {
-                return r;
+        int n = G.getNumVertices();
+        if (n <= 1 || limiteK <= 0 || OPElementales::esDesconexo(G)) {
+            return {};
+        }
+
+        const auto& adj = G.getMatriz();
+        int vMin = 0;
+        int minG = n;
+        for (int i = 0; i < n; i++) {
+            int deg = 0;
+            for (int j = 0; j < n; j++) {
+                if (adj[i][j] != 0) deg++;
+            }
+            if (deg < minG) {
+                minG = deg;
+                vMin = i;
             }
         }
-        return {};
+
+        int topeK = std::min(minG, limiteK);
+        if (topeK <= 0 || minG >= n - 1) {
+            return {};
+        }
+
+        int mejorK = topeK + 1;
+        vector<int> mejorCorte;
+        vector<int> cand;
+
+        // Caso 1: cortes que no contienen a vMin (separan vMin de algun t no adyacente)
+        for (int t = 0; t < n && mejorK > 1; t++) {
+            if (t == vMin || adj[vMin][t] != 0) continue;
+            if (corteMinimoST(G, vMin, t, mejorK, cand)) {
+                mejorK = (int)cand.size();
+                mejorCorte = cand;
+            }
+        }
+
+        // Caso 2: cortes que contienen a vMin (separan dos vecinos no adyacentes de vMin)
+        vector<int> vecinosMin;
+        vecinosMin.reserve(minG);
+        for (int u = 0; u < n; u++) {
+            if (adj[vMin][u] != 0) vecinosMin.push_back(u);
+        }
+        for (size_t i = 0; i < vecinosMin.size() && mejorK > 1; i++) {
+            int u = vecinosMin[i];
+            for (size_t j = i + 1; j < vecinosMin.size() && mejorK > 1; j++) {
+                int w = vecinosMin[j];
+                if (adj[u][w] != 0) continue;
+                if (corteMinimoST(G, u, w, mejorK, cand)) {
+                    mejorK = (int)cand.size();
+                    mejorCorte = cand;
+                }
+            }
+        }
+
+        if (mejorCorte.empty()) {
+            return {};
+        }
+        if (!soloPrimero) {
+            return hallarConjuntosDeCorte(G, mejorK);
+        }
+
+        const auto& verts = G.getVertices();
+        vector<string> corte;
+        corte.reserve(mejorCorte.size());
+        for (int idx : mejorCorte) {
+            corte.push_back(verts[idx]);
+        }
+        return {corte};
     }
 };
 
